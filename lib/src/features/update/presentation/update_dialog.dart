@@ -45,9 +45,6 @@ class UpdateDialog extends StatelessWidget {
     final Color primaryColor = isUrgent
         ? const Color(0xFFDC2626)
         : const Color(0xFF1F81FF);
-    final List<Color> iconGradient = isUrgent
-        ? const [Color(0xFFEF4444), Color(0xFFB91C1C)]
-        : const [Color(0xFF8B5CF6), Color(0xFF6D28D9)];
     final Color iconShadowColor = isUrgent
         ? const Color(0xFFEF4444).withValues(alpha: 0.4)
         : const Color(0xFF8B5CF6).withValues(alpha: 0.35);
@@ -72,11 +69,7 @@ class UpdateDialog extends StatelessWidget {
                 width: 56.r,
                 height: 56.r,
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: iconGradient,
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
+                  color: primaryColor,
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
@@ -99,8 +92,8 @@ class UpdateDialog extends StatelessWidget {
               // Judul Modal
               Text(
                 isUrgent
-                    ? 'Pembaruan Wajib Tersedia! 🚨'
-                    : 'Versi Baru Tersedia! 🎉',
+                    ? 'Pembaruan Wajib Tersedia'
+                    : 'Versi Baru Tersedia',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 18.sp,

@@ -325,7 +325,7 @@ class _PenggunaAktifPageState extends ConsumerState<PenggunaAktifPage> {
                     suffixIcon: _searchQuery.isNotEmpty
                         ? IconButton(
                             icon: const Icon(
-                              Icons.clear,
+                              Icons.close_rounded,
                               size: 18,
                               color: Color(0xFF9CA3AF),
                             ),

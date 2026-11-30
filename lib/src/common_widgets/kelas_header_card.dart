@@ -26,11 +26,7 @@ class KelasHeaderCard extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(14),
-          gradient: LinearGradient(
-            colors: [primaryColor.withValues(alpha: 0.08), Colors.white],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
+          color: Colors.white,
           border: Border.all(color: primaryColor.withValues(alpha: 0.2)),
         ),
         child: Row(

@@ -35,69 +35,6 @@ class DashboardUtils {
     return 'Mahasiswa';
   }
 
-  /// Memeriksa apakah pengguna saat ini adalah akun Allam Permata Putra (Creator / Authorized).
-  /// Mendukung evaluasi dari parameter name, dashboardData, kelasData, maupun extraData (misal payload absensi).
-  static bool isAllamPermataPutra({
-    String? name,
-    dynamic dashboardData,
-    dynamic kelasData,
-    dynamic extraData,
-  }) {
-    // 1. Cek dari parameter name jika diberikan secara eksplisit
-    if (name != null && name.trim().isNotEmpty) {
-      final n = name.toLowerCase().trim();
-      if (n.contains('allam permata putra') ||
-          (n.contains('allam') && n.contains('putra'))) {
-        return true;
-      }
-    }
-
-    // 2. Cek nama ter-ekstrak dari berbagai sumber data
-    final extractedName = extractUserName(
-      dashboardData,
-      kelasData,
-      extraData,
-    ).toLowerCase().trim();
-    if (extractedName.contains('allam permata putra') ||
-        (extractedName.contains('allam') && extractedName.contains('putra'))) {
-      return true;
-    }
-
-    // 3. Pengecekan mendalam terhadap username dan raw property lainnya
-    for (final src in [dashboardData, kelasData, extraData]) {
-      if (src is Map && src['props'] is Map) {
-        final props = src['props'];
-        final user =
-            props['auth']?['user'] ??
-            props['user'] ??
-            props['mahasiswa'] ??
-            props['profile'];
-        if (user is Map) {
-          final username = (user['username'] ?? '')
-              .toString()
-              .toLowerCase()
-              .trim();
-          final rawName =
-              (user['name'] ??
-                      user['nama'] ??
-                      user['nama_lengkap'] ??
-                      user['nama_mahasiswa'] ??
-                      '')
-                  .toString()
-                  .toLowerCase()
-                  .trim();
-          if (username.contains('allam permata putra') ||
-              rawName.contains('allam permata putra') ||
-              (username.contains('allam') && username.contains('putra')) ||
-              (rawName.contains('allam') && rawName.contains('putra'))) {
-            return true;
-          }
-        }
-      }
-    }
-
-    return false;
-  }
 
   /// Ekstraksi NIM mahasiswa dari payload LMS
   static String extractUserNim(dynamic dashboardData, dynamic kelasData) {

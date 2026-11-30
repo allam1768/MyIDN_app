@@ -4,8 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../services/notification_service.dart';
+import '../../../utils/date_utils.dart';
 import '../../ibadah/presentation/laporan_ibadah_page.dart';
-import '../../license/presentation/admin_keygen_page.dart';
 import '../../materi/presentation/materi_page.dart';
 import '../../poin_kebaikan/data/poin_kebaikan_data.dart';
 import '../../poin_kebaikan/presentation/poin_kebaikan_page.dart';
@@ -20,15 +20,34 @@ import 'kelas_utils.dart';
 import 'pengguna_aktif_page.dart';
 import 'profile_page.dart';
 import 'widgets/class_schedule_card.dart';
-import 'widgets/daily_briefing_card.dart';
 import 'widgets/dashboard_nav_button.dart';
+import 'widgets/floating_capsule_nav_bar.dart';
 import 'widgets/jadwal_kuliah_section.dart';
 import 'widgets/task_item_card.dart';
 
-class DashboardPage extends ConsumerWidget {
-  const DashboardPage({super.key});
+/// Dashboard Utama MyIDN Politeknik IDN
+/// - Desain 100% Solid Flat (Tanpa Gradien)
+/// - Bottom Nav Floating Capsule (Pilihan B)
+/// - Ikon seragam Material Rounded di seluruh antarmuka
+/// - Universal untuk seluruh program studi & angkatan mahasiswa
+class DashboardPage extends ConsumerStatefulWidget {
+  final int initialTab;
+  const DashboardPage({super.key, this.initialTab = 0});
 
-  void _refreshAll(WidgetRef ref) {
+  @override
+  ConsumerState<DashboardPage> createState() => _DashboardPageState();
+}
+
+class _DashboardPageState extends ConsumerState<DashboardPage> {
+  late int _currentNavIndex;
+
+  @override
+  void initState() {
+    super.initState();
+    _currentNavIndex = widget.initialTab.clamp(0, 3);
+  }
+
+  void _refreshAll() {
     ref.invalidate(kelasHarianProvider);
     ref.invalidate(tugasHarianProvider);
     ref.invalidate(materiHarianProvider);
@@ -52,7 +71,7 @@ class DashboardPage extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     // Sinkronkan notifikasi jadwal kelas hari ini secara otomatis
     ref.listen(kelasHarianProvider, (prev, next) {
       next.whenData((data) {
@@ -130,11 +149,11 @@ class DashboardPage extends ConsumerWidget {
     final ibadahData = ibadahAsync.valueOrNull;
     final cachedSchedule = cachedScheduleAsync.valueOrNull ?? [];
 
-    // Status penyelesaian ibadah & poin kebaikan hari ini (DRY via DashboardHelpers)
+    // Status penyelesaian ibadah & poin kebaikan hari ini
     final bool isIbadahDone = DashboardHelpers.isIbadahDone(ibadahData);
     final bool isKebaikanDone = poinKebaikanAsync.valueOrNull ?? false;
 
-    // Ekstraksi data dengan multi-source & cache fallback (Solusi agar jadwal langsung tampil di pagi hari)
+    // Ekstraksi data profil mahasiswa (universal untuk seluruh prodi/jurusan)
     final userName = DashboardUtils.extractUserName(dashboardData, kelasData);
     final userProfile = DashboardUtils.extractUserProfile(
       dashboardData,
@@ -162,168 +181,216 @@ class DashboardPage extends ConsumerWidget {
     );
     final pendingTugas = DashboardUtils.filterPendingTasks(listTugas);
 
-    // Jadwal Matkul Semester Reguler & Sesi Mendatang (Dinamis dari Dashboard API)
+    // Jadwal Matkul Semester Reguler & Sesi Mendatang
     final matkulHariIni = DashboardUtils.extractJadwalMatkulHariIni(dashboardData);
-    final matkulMendatang =
-        DashboardUtils.extractJadwalMatkulMendatang(dashboardData);
+    final matkulMendatang = DashboardUtils.extractJadwalMatkulMendatang(dashboardData);
 
-    // Cek otorisasi khusus Creator (Hanya Allam Permata Putra yang bisa melihat menu Key Studio)
-    final isCreator = DashboardUtils.isAllamPermataPutra(
-      name: userProfile.name,
-      dashboardData: dashboardData,
-      kelasData: kelasData,
-    );
 
-    // Waktu saat ini untuk status jadwal
     final now = DateTime.now();
     final nowMinutes = now.hour * 60 + now.minute;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: const Color(0xFFF8FAFC),
+      extendBody: true, // Konten mengalir di bawah floating nav bar
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 14.h),
+          child: FloatingCapsuleNavBar(
+            currentIndex: _currentNavIndex,
+            onTap: (index) {
+              setState(() => _currentNavIndex = index);
+            },
+          ),
+        ),
+      ),
+      body: IndexedStack(
+        index: _currentNavIndex,
+        children: [
+          // TAB 0: BERANDA DASHBOARD
+          _buildBerandaTab(
+            context: context,
+            userName: userName,
+            userProfile: userProfile,
+            listKelas: listKelas,
+            pendingTugas: pendingTugas,
+            listTugas: listTugas,
+            matkulHariIni: matkulHariIni,
+            matkulMendatang: matkulMendatang,
+            isIbadahDone: isIbadahDone,
+            isKebaikanDone: isKebaikanDone,
+            tugasAsync: tugasAsync,
+            nowMinutes: nowMinutes,
+            now: now,
+          ),
+
+          // TAB 1: JADWAL KULIAH LENGKAP
+          _buildJadwalTab(
+            context: context,
+            matkulHariIni: matkulHariIni,
+            matkulMendatang: matkulMendatang,
+            listKelas: listKelas,
+            nowMinutes: nowMinutes,
+          ),
+
+          // TAB 2: DAFTAR TUGAS
+          TugasPage(
+            isTab: true,
+            onBackToHome: () => setState(() => _currentNavIndex = 0),
+          ),
+
+          // TAB 3: PROFIL / AKUN
+          ProfilePage(
+            isTab: true,
+            onBackToHome: () => setState(() => _currentNavIndex = 0),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ==========================================
+  // TAB 0: BERANDA (NEW FLAT CLEAN UI/UX)
+  // ==========================================
+  Widget _buildBerandaTab({
+    required BuildContext context,
+    required String userName,
+    required dynamic userProfile,
+    required List<dynamic> listKelas,
+    required List<dynamic> pendingTugas,
+    required List<dynamic> listTugas,
+    required List<dynamic> matkulHariIni,
+    required List<dynamic> matkulMendatang,
+    required bool isIbadahDone,
+    required bool isKebaikanDone,
+    required AsyncValue<dynamic> tugasAsync,
+    required int nowMinutes,
+    required DateTime now,
+  }) {
+    return Scaffold(
+      backgroundColor: const Color(0xFFF8FAFC),
       appBar: PreferredSize(
         preferredSize: Size.fromHeight(56.h),
         child: SafeArea(
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 6.h),
+          child: Container(
+            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              border: Border(
+                bottom: BorderSide(
+                  color: const Color(0xFFE2E8F0),
+                  width: 1.w,
+                ),
+              ),
+            ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                // Brand LMS
-                Expanded(
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 32.r,
-                        height: 32.r,
-                        padding: EdgeInsets.all(5.r),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF1F81FF),
-                          borderRadius: BorderRadius.circular(8.r),
-                        ),
-                        child: Center(
-                          child: SvgPicture.asset(
-                            'assets/icon/idn_ic.svg',
-                            fit: BoxFit.contain,
-                          ),
+                // Brand MyIDN (Solid Flat)
+                Row(
+                  children: [
+                    Container(
+                      width: 32.r,
+                      height: 32.r,
+                      padding: EdgeInsets.all(5.r),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF1F81FF),
+                        borderRadius: BorderRadius.circular(8.r),
+                      ),
+                      child: Center(
+                        child: SvgPicture.asset(
+                          'assets/icon/idn_ic.svg',
+                          fit: BoxFit.contain,
                         ),
                       ),
-                      SizedBox(width: 8.w),
-                      Flexible(
-                        child: Text(
-                          'LMS Digital Learning',
-                          overflow: TextOverflow.ellipsis,
+                    ),
+                    SizedBox(width: 8.w),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          'MyIDN',
                           style: TextStyle(
-                            fontSize: 16.sp,
-                            fontWeight: FontWeight.w800,
-                            color: const Color(0xFF111827),
-                            letterSpacing: -0.5,
+                            fontSize: 15.sp,
+                            fontWeight: FontWeight.w900,
+                            color: const Color(0xFF0F172A),
+                            letterSpacing: -0.4,
+                            height: 1.1,
                           ),
                         ),
-                      ),
-                    ],
-                  ),
+                        Text(
+                          'Politeknik IDN',
+                          style: TextStyle(
+                            fontSize: 9.5.sp,
+                            fontWeight: FontWeight.w600,
+                            color: const Color(0xFF64748B),
+                            height: 1.1,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
 
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    // Menu Khusus Creator: Hanya Allam Permata Putra yang dapat melihat dan membuka menu ini
-                    if (isCreator) ...[
-                      Material(
-                        color: Colors.transparent,
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(10.r),
-                          onTap: () {
-                            HapticFeedback.lightImpact();
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => const AdminKeygenPage(),
-                              ),
-                            );
-                          },
-                          child: Container(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 9.w,
-                              vertical: 5.h,
-                            ),
-                            decoration: BoxDecoration(
-                              gradient: const LinearGradient(
-                                colors: [Color(0xFF1E1B4B), Color(0xFF4338CA)],
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                              ),
-                              borderRadius: BorderRadius.circular(10.r),
-                              border: Border.all(
-                                color: const Color(
-                                  0xFF6366F1,
-                                ).withValues(alpha: 0.4),
-                                width: 1.w,
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: const Color(
-                                    0xFF4338CA,
-                                  ).withValues(alpha: 0.22),
-                                  blurRadius: 6.r,
-                                  offset: Offset(0, 2.h),
-                                ),
-                              ],
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.vpn_key_rounded,
-                                  color: const Color(0xFFFBBF24),
-                                  size: 13.sp,
-                                ),
-                                SizedBox(width: 4.w),
-                                Text(
-                                  'Key Studio',
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 11.5.sp,
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: -0.2,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
+                    // Badge Online / Status LMS
+                    Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 8.w,
+                        vertical: 3.h,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFECFDF5),
+                        borderRadius: BorderRadius.circular(20.r),
+                        border: Border.all(
+                          color: const Color(0xFFA7F3D0),
+                          width: 1.w,
                         ),
                       ),
-                      SizedBox(width: 8.w),
-                    ],
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 6.r,
+                            height: 6.r,
+                            decoration: const BoxDecoration(
+                              color: Color(0xFF10B981),
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          SizedBox(width: 4.w),
+                          Text(
+                            'Aktif LMS',
+                            style: TextStyle(
+                              color: const Color(0xFF047857),
+                              fontSize: 10.sp,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    SizedBox(width: 8.w),
 
-                    // Avatar User Profil Real
+
+                    // Avatar User Profil (Solid Flat - No Gradient)
                     GestureDetector(
                       onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const ProfilePage(),
-                          ),
-                        );
+                        HapticFeedback.lightImpact();
+                        setState(() => _currentNavIndex = 3);
                       },
                       child: Container(
-                        width: 36.r,
-                        height: 36.r,
+                        width: 32.r,
+                        height: 32.r,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          gradient: const LinearGradient(
-                            colors: [Color(0xFF1F81FF), Color(0xFF0057BF)],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
+                          color: const Color(0xFF1F81FF),
+                          border: Border.all(
+                            color: const Color(0xFFBFDBFE),
+                            width: 1.5.w,
                           ),
-                          border: Border.all(color: Colors.white, width: 2.w),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.08),
-                              blurRadius: 6.r,
-                              offset: Offset(0, 2.h),
-                            ),
-                          ],
                         ),
                         child: Center(
                           child: Text(
@@ -333,7 +400,7 @@ class DashboardPage extends ConsumerWidget {
                             style: TextStyle(
                               color: Colors.white,
                               fontWeight: FontWeight.bold,
-                              fontSize: 14.sp,
+                              fontSize: 13.sp,
                             ),
                           ),
                         ),
@@ -347,92 +414,160 @@ class DashboardPage extends ConsumerWidget {
         ),
       ),
       body: RefreshIndicator(
-        onRefresh: () async => _refreshAll(ref),
+        onRefresh: () async => _refreshAll(),
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 24.h),
+          padding: EdgeInsets.fromLTRB(16.w, 14.h, 16.w, 130.h),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Daily Briefing Focus Card (Status Terkini & Alert Tugas)
-
-              // Greeting Mahasiswa
-              Text(
-                'Halo, $userName!',
-                style: TextStyle(
-                  fontSize: 20.sp,
-                  fontWeight: FontWeight.w900,
-                  color: const Color(0xFF111827),
-                  letterSpacing: -0.5,
-                ),
-              ),
-              SizedBox(height: 4.h),
-              Text(
-                'Siap untuk belajar hari ini?',
-                style: TextStyle(
-                  fontSize: 13.sp,
-                  color: const Color(0xFF6B7280),
-                ),
+              // 1. IDENTITAS AKADEMIK MAHASISWA (STITCH ANTI-SLOP)
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          userName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 18.sp,
+                            fontWeight: FontWeight.w800,
+                            color: const Color(0xFF0F172A),
+                            letterSpacing: -0.4,
+                          ),
+                        ),
+                        SizedBox(height: 3.h),
+                        Text(
+                          '${(userProfile.prodi != '-' && userProfile.prodi.isNotEmpty) ? userProfile.prodi : 'TRPL'} • ${userProfile.semester != '-' && userProfile.semester.isNotEmpty ? userProfile.semester : 'Semester 1'}',
+                          style: TextStyle(
+                            fontSize: 12.sp,
+                            fontWeight: FontWeight.w600,
+                            color: const Color(0xFF64748B),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 10.w,
+                      vertical: 5.h,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF1F5F9),
+                      borderRadius: BorderRadius.circular(8.r),
+                      border: Border.all(
+                        color: const Color(0xFFE2E8F0),
+                        width: 1.w,
+                      ),
+                    ),
+                    child: Text(
+                      AppDateUtils.formatDateIndo(now),
+                      style: TextStyle(
+                        fontSize: 11.sp,
+                        fontWeight: FontWeight.w700,
+                        color: const Color(0xFF334155),
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ),
+                ],
               ),
               SizedBox(height: 14.h),
 
-              DailyBriefingCard(
-                key: const ValueKey('daily_briefing_card'),
-                listKelas: listKelas,
-                listTugas: listTugas,
-                nowMinutes: nowMinutes,
-                isIbadahDone: isIbadahDone,
-                isKebaikanDone: isKebaikanDone,
+              // 2. HERO SECTION: KULIAH HARI INI & JADWAL DINAMIS
+              JadwalKuliahSection(
+                listHariIni: matkulHariIni,
+                listMendatang: matkulMendatang,
               ),
-              SizedBox(height: 16.h),
+              SizedBox(height: 18.h),
 
-              // 5 Tombol Navigasi Utama
+              // 3. LAYANAN KAMPUS (UNIFORM NEUTRAL - STITCH STANDARD)
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  DashboardNavButton(
-                    label: 'Pengguna',
-                    svgAsset: 'assets/icon/pengguna.svg',
-                    bgColor: const Color(0xFFF0FDF4),
-                    iconColor: const Color(0xFF16A34A),
-                    onTap: () {
-                      Navigator.push(
+                  Container(
+                    width: 4.w,
+                    height: 16.h,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF64748B),
+                      borderRadius: BorderRadius.circular(2.r),
+                    ),
+                  ),
+                  SizedBox(width: 8.w),
+                  Text(
+                    'Layanan Kampus',
+                    style: TextStyle(
+                      fontSize: 15.sp,
+                      fontWeight: FontWeight.w800,
+                      color: const Color(0xFF0F172A),
+                      letterSpacing: -0.3,
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: 12.h),
+
+              GridView.count(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                crossAxisCount: 2,
+                crossAxisSpacing: 10.w,
+                mainAxisSpacing: 10.h,
+                childAspectRatio: 2.1,
+                children: [
+                  DashboardNavCard(
+                    title: 'Materi Kuliah',
+                    subtitle: 'Modul & Slide Dosen',
+                    icon: Icons.menu_book_rounded,
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const MateriPage()),
+                    ),
+                  ),
+                  DashboardNavCard(
+                    title: 'Tugas Kuliah',
+                    subtitle: '${pendingTugas.length} Tugas Pending',
+                    icon: Icons.assignment_rounded,
+                    onTap: () => setState(() => _currentNavIndex = 2),
+                  ),
+                  DashboardNavCard(
+                    title: 'Surat Izin',
+                    subtitle: 'Buat PDF Resmi',
+                    icon: Icons.description_rounded,
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const SuratIzinFormPage(),
+                      ),
+                    ),
+                  ),
+                  DashboardNavCard(
+                    title: 'Mutaba\'ah',
+                    subtitle: isIbadahDone
+                        ? 'Sudah Dilaporkan'
+                        : 'Checklist Ibadah',
+                    icon: Icons.favorite_rounded,
+                    onTap: () async {
+                      await Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (_) => const PenggunaAktifPage(),
+                          builder: (_) => const LaporanIbadahPage(),
                         ),
                       );
+                      _syncNightlyReminder(ref);
                     },
                   ),
-                  DashboardNavButton(
-                    label: 'Materi',
-                    svgAsset: 'assets/icon/materi.svg',
-                    bgColor: const Color(0xFFEEF2FF),
-                    iconColor: const Color(0xFF4F46E5),
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (_) => const MateriPage()),
-                      );
-                    },
-                  ),
-                  DashboardNavButton(
-                    label: 'Tugas',
-                    svgAsset: 'assets/icon/tugas.svg',
-                    bgColor: const Color(0xFFFFECE5),
-                    iconColor: const Color(0xFFC2410C),
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (_) => const TugasPage()),
-                      );
-                    },
-                  ),
-                  DashboardNavButton(
-                    label: 'Kebaikan',
-                    svgAsset: 'assets/icon/kebaikan.svg',
-                    bgColor: const Color(0xFFFFF1F2),
-                    iconColor: const Color(0xFFE11D48),
+                  DashboardNavCard(
+                    title: 'Poin Kebaikan',
+                    subtitle: isKebaikanDone
+                        ? 'Selesai Hari Ini'
+                        : 'Form Catatan Amal',
+                    icon: Icons.stars_rounded,
                     onTap: () async {
                       await Navigator.push(
                         context,
@@ -444,135 +579,43 @@ class DashboardPage extends ConsumerWidget {
                       _syncNightlyReminder(ref);
                     },
                   ),
-                  DashboardNavButton(
-                    label: 'Ibadah',
-                    svgAsset: 'assets/icon/ibadah.svg',
-                    bgColor: const Color(0xFFF0FDFA),
-                    iconColor: const Color(0xFF0D9488),
-                    onTap: () async {
-                      await Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const LaporanIbadahPage(),
-                        ),
-                      );
-                      _syncNightlyReminder(ref);
-                    },
-                  ),
-                  DashboardNavButton(
-                    label: 'Izin',
-                    svgAsset: 'assets/icon/izin.svg',
-                    bgColor: const Color(0xFFEFF6FF),
-                    iconColor: const Color(0xFF2563EB),
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const SuratIzinFormPage(),
-                        ),
-                      );
-                    },
+                  DashboardNavCard(
+                    title: 'Pengguna Aktif',
+                    subtitle: 'Mahasiswa Online',
+                    icon: Icons.people_alt_rounded,
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const PenggunaAktifPage(),
+                      ),
+                    ),
                   ),
                 ],
               ),
-              SizedBox(height: 18.h),
+              SizedBox(height: 20.h),
 
-              // Jadwal Kuliah Hari Ini & Sesi Perkuliahan Mendatang (Semester Reguler 100% Dinamis dari LMS)
-              JadwalKuliahSection(
-                listHariIni: matkulHariIni,
-                listMendatang: matkulMendatang,
-              ),
-
-              // Jadwal Sesi Harian (Tahfidz, English, Diniyyah, dll)
-              if (listKelas.isNotEmpty) ...[
-                SizedBox(height: 22.h),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
-                      children: [
-                        Text(
-                          'Sesi Harian & Pembinaan',
-                          style: TextStyle(
-                            fontSize: 16.sp,
-                            fontWeight: FontWeight.bold,
-                            color: const Color(0xFF111827),
-                          ),
-                        ),
-                        SizedBox(width: 8.w),
-                        Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 8.w,
-                            vertical: 2.h,
-                          ),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFE8F1FF),
-                            borderRadius: BorderRadius.circular(10.r),
-                          ),
-                          child: Text(
-                            '${listKelas.length} Sesi',
-                            style: TextStyle(
-                              fontSize: 10.sp,
-                              fontWeight: FontWeight.bold,
-                              color: const Color(0xFF1F81FF),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-                SizedBox(height: 12.h),
-                ListView.separated(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: listKelas.length,
-                  separatorBuilder: (_, _) => SizedBox(height: 10.h),
-                  itemBuilder: (context, index) {
-                    final item = listKelas[index];
-                    final itemMap = item is Map ? item : {};
-                    final namaKelas =
-                        itemMap['nama_kelas']?.toString() ?? 'Mata Kuliah';
-                    final rawM = itemMap['jam_mulai']?.toString() ?? '08:00';
-                    final jamMulai = rawM.length >= 5
-                        ? rawM.substring(0, 5)
-                        : rawM;
-                    final rawS = itemMap['jam_selesai']?.toString() ?? '10:00';
-                    final jamSelesai = rawS.length >= 5
-                        ? rawS.substring(0, 5)
-                        : rawS;
-                    final kodeKelas =
-                        itemMap['kode_kelas_harian']?.toString() ?? '';
-                    final dosenName = KelasUtils.extractDosenName(
-                      itemMap['dosen'],
-                      itemMap['nama_dosen'],
-                    );
-
-                    return ClassScheduleCard(
-                      namaKelas: namaKelas,
-                      jamMulai: jamMulai,
-                      jamSelesai: jamSelesai,
-                      kodeKelas: kodeKelas,
-                      dosenName: dosenName,
-                      nowMinutes: nowMinutes,
-                    );
-                  },
-                ),
-              ],
-              SizedBox(height: 22.h),
-
-              // Daftar Tugas
+              // 5. DAFTAR TUGAS PERLU DISELESAIKAN
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Row(
                     children: [
+                      Container(
+                        width: 4.w,
+                        height: 16.h,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFD97706),
+                          borderRadius: BorderRadius.circular(2.r),
+                        ),
+                      ),
+                      SizedBox(width: 8.w),
                       Text(
                         'Daftar Tugas',
                         style: TextStyle(
-                          fontSize: 16.sp,
-                          fontWeight: FontWeight.bold,
-                          color: const Color(0xFF111827),
+                          fontSize: 15.sp,
+                          fontWeight: FontWeight.w800,
+                          color: const Color(0xFF0F172A),
+                          letterSpacing: -0.3,
                         ),
                       ),
                       if (pendingTugas.isNotEmpty) ...[
@@ -600,17 +643,12 @@ class DashboardPage extends ConsumerWidget {
                     ],
                   ),
                   GestureDetector(
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (_) => const TugasPage()),
-                      );
-                    },
+                    onTap: () => setState(() => _currentNavIndex = 2),
                     child: Text(
                       'Lihat Semua',
                       style: TextStyle(
                         fontSize: 12.sp,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w700,
                         color: const Color(0xFF1F81FF),
                       ),
                     ),
@@ -674,7 +712,7 @@ class DashboardPage extends ConsumerWidget {
                 Container(
                   width: double.infinity,
                   padding: EdgeInsets.symmetric(
-                    vertical: 28.h,
+                    vertical: 24.h,
                     horizontal: 16.w,
                   ),
                   decoration: BoxDecoration(
@@ -684,26 +722,44 @@ class DashboardPage extends ConsumerWidget {
                       color: const Color(0xFFE2E8F0),
                       width: 1.w,
                     ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.02),
-                        blurRadius: 8.r,
-                        offset: Offset(0, 2.h),
-                      ),
-                    ],
                   ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      // Squircle Ikon Hijau Emerald dengan Checkmark Melingkar
+                      Container(
+                        width: 44.r,
+                        height: 44.r,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFECFDF5),
+                          borderRadius: BorderRadius.circular(14.r),
+                        ),
+                        child: Center(
+                          child: Icon(
+                            Icons.check_circle_rounded,
+                            color: const Color(0xFF10B981),
+                            size: 24.sp,
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: 10.h),
                       Text(
-                        'Kerja Hebat! Semua Tugas Selesai',
+                        'Tidak Ada Tugas Tertunda',
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          fontSize: 15.sp,
+                          fontSize: 14.sp,
                           fontWeight: FontWeight.w800,
                           color: const Color(0xFF0F172A),
                           letterSpacing: -0.3,
+                        ),
+                      ),
+                      SizedBox(height: 2.h),
+                      Text(
+                        'Tidak ada tugas yang menunggu untuk dikumpulkan.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 11.sp,
+                          fontWeight: FontWeight.w500,
+                          color: const Color(0xFF64748B),
                         ),
                       ),
                     ],
@@ -721,7 +777,215 @@ class DashboardPage extends ConsumerWidget {
                     return TaskItemCard(taskMap: itemMap, index: index);
                   },
                 ),
-              SizedBox(height: 16.h),
+              SizedBox(height: 20.h),
+
+              // 6. SESI HARIAN & PEMBINAAN
+              if (listKelas.isNotEmpty) ...[
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          width: 4.w,
+                          height: 16.h,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF1F81FF),
+                            borderRadius: BorderRadius.circular(2.r),
+                          ),
+                        ),
+                        SizedBox(width: 8.w),
+                        Text(
+                          'Sesi Harian & Pembinaan',
+                          style: TextStyle(
+                            fontSize: 15.sp,
+                            fontWeight: FontWeight.w800,
+                            color: const Color(0xFF0F172A),
+                            letterSpacing: -0.3,
+                          ),
+                        ),
+                        SizedBox(width: 8.w),
+                        Container(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 8.w,
+                            vertical: 2.h,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFEFF6FF),
+                            borderRadius: BorderRadius.circular(10.r),
+                          ),
+                          child: Text(
+                            '${listKelas.length} Sesi',
+                            style: TextStyle(
+                              fontSize: 10.sp,
+                              fontWeight: FontWeight.bold,
+                              color: const Color(0xFF1F81FF),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    GestureDetector(
+                      onTap: () => setState(() => _currentNavIndex = 1),
+                      child: Text(
+                        'Lihat Jadwal',
+                        style: TextStyle(
+                          fontSize: 12.sp,
+                          fontWeight: FontWeight.w700,
+                          color: const Color(0xFF1F81FF),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                SizedBox(height: 12.h),
+                ListView.separated(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: listKelas.length,
+                  separatorBuilder: (_, _) => SizedBox(height: 10.h),
+                  itemBuilder: (context, index) {
+                    final item = listKelas[index];
+                    final itemMap = item is Map ? item : {};
+                    final namaKelas =
+                        itemMap['nama_kelas']?.toString() ?? 'Mata Kuliah';
+                    final rawM = itemMap['jam_mulai']?.toString() ?? '08:00';
+                    final jamMulai =
+                        rawM.length >= 5 ? rawM.substring(0, 5) : rawM;
+                    final rawS = itemMap['jam_selesai']?.toString() ?? '10:00';
+                    final jamSelesai =
+                        rawS.length >= 5 ? rawS.substring(0, 5) : rawS;
+                    final kodeKelas =
+                        itemMap['kode_kelas_harian']?.toString() ?? '';
+                    final dosenName = KelasUtils.extractDosenName(
+                      itemMap['dosen'],
+                      itemMap['nama_dosen'],
+                    );
+
+                    return ClassScheduleCard(
+                      namaKelas: namaKelas,
+                      jamMulai: jamMulai,
+                      jamSelesai: jamSelesai,
+                      kodeKelas: kodeKelas,
+                      dosenName: dosenName,
+                      nowMinutes: nowMinutes,
+                    );
+                  },
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ==========================================
+  // TAB 1: JADWAL KULIAH LENGKAP
+  // ==========================================
+  Widget _buildJadwalTab({
+    required BuildContext context,
+    required List<dynamic> matkulHariIni,
+    required List<dynamic> matkulMendatang,
+    required List<dynamic> listKelas,
+    required int nowMinutes,
+  }) {
+    return Scaffold(
+      backgroundColor: const Color(0xFFF8FAFC),
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        elevation: 0,
+        scrolledUnderElevation: 0.5,
+        centerTitle: true,
+        title: Text(
+          'Jadwal Kuliah & Sesi',
+          style: TextStyle(
+            fontSize: 16.sp,
+            fontWeight: FontWeight.w800,
+            color: const Color(0xFF0F172A),
+            letterSpacing: -0.3,
+          ),
+        ),
+        leading: IconButton(
+          icon: Icon(Icons.arrow_back_ios_new_rounded, size: 18.sp),
+          color: const Color(0xFF0F172A),
+          onPressed: () => setState(() => _currentNavIndex = 0),
+        ),
+      ),
+      body: RefreshIndicator(
+        onRefresh: () async => _refreshAll(),
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsets.fromLTRB(16.w, 14.h, 16.w, 130.h),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Jadwal Kuliah Reguler (Hari ini & Mendatang)
+              JadwalKuliahSection(
+                listHariIni: matkulHariIni,
+                listMendatang: matkulMendatang,
+              ),
+              SizedBox(height: 20.h),
+
+              // Sesi Harian & Pembinaan
+              if (listKelas.isNotEmpty) ...[
+                Row(
+                  children: [
+                    Container(
+                      width: 4.w,
+                      height: 16.h,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF1F81FF),
+                        borderRadius: BorderRadius.circular(2.r),
+                      ),
+                    ),
+                    SizedBox(width: 8.w),
+                    Text(
+                      'Sesi Harian & Pembinaan Hari Ini',
+                      style: TextStyle(
+                        fontSize: 15.sp,
+                        fontWeight: FontWeight.w800,
+                        color: const Color(0xFF0F172A),
+                        letterSpacing: -0.3,
+                      ),
+                    ),
+                  ],
+                ),
+                SizedBox(height: 12.h),
+                ListView.separated(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: listKelas.length,
+                  separatorBuilder: (_, _) => SizedBox(height: 10.h),
+                  itemBuilder: (context, index) {
+                    final item = listKelas[index];
+                    final itemMap = item is Map ? item : {};
+                    final namaKelas =
+                        itemMap['nama_kelas']?.toString() ?? 'Mata Kuliah';
+                    final rawM = itemMap['jam_mulai']?.toString() ?? '08:00';
+                    final jamMulai =
+                        rawM.length >= 5 ? rawM.substring(0, 5) : rawM;
+                    final rawS = itemMap['jam_selesai']?.toString() ?? '10:00';
+                    final jamSelesai =
+                        rawS.length >= 5 ? rawS.substring(0, 5) : rawS;
+                    final kodeKelas =
+                        itemMap['kode_kelas_harian']?.toString() ?? '';
+                    final dosenName = KelasUtils.extractDosenName(
+                      itemMap['dosen'],
+                      itemMap['nama_dosen'],
+                    );
+
+                    return ClassScheduleCard(
+                      namaKelas: namaKelas,
+                      jamMulai: jamMulai,
+                      jamSelesai: jamSelesai,
+                      kodeKelas: kodeKelas,
+                      dosenName: dosenName,
+                      nowMinutes: nowMinutes,
+                    );
+                  },
+                ),
+              ],
             ],
           ),
         ),

@@ -5,7 +5,6 @@ import '../../../common_widgets/async_value_widget.dart';
 import '../../../common_widgets/kelas_header_card.dart';
 import '../../../common_widgets/raw_json_card.dart';
 import '../../dashboard/presentation/dashboard_providers.dart';
-import '../../dashboard/presentation/dashboard_utils.dart';
 import '../../surat_izin/presentation/surat_izin_form_page.dart';
 import 'absensi_providers.dart';
 
@@ -60,7 +59,7 @@ class _DetailAbsensiPageState extends ConsumerState<DetailAbsensiPage> {
     if (success) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Presensi berhasil dikirim! 🎉'),
+          content: Text('Presensi berhasil dikirim'),
           backgroundColor: Colors.green,
         ),
       );
@@ -142,8 +141,6 @@ class _DetailAbsensiPageState extends ConsumerState<DetailAbsensiPage> {
   Widget build(BuildContext context) {
     final jadwalAsync = ref.watch(listJadwalAbsensiProvider(_providerParam));
     final submitState = ref.watch(presensiSubmitControllerProvider);
-    final dashboardData = ref.watch(dashboardMahasiswaProvider).valueOrNull;
-    final kelasData = ref.watch(kelasHarianProvider).valueOrNull;
 
     return Scaffold(
       appBar: AppBar(
@@ -185,12 +182,6 @@ class _DetailAbsensiPageState extends ConsumerState<DetailAbsensiPage> {
             }
           }
 
-          // Cek otorisasi khusus: Kode presensi hanya ditampilkan jika akun adalah Allam Permata Putra
-          final bool isAllam = DashboardUtils.isAllamPermataPutra(
-            dashboardData: dashboardData,
-            kelasData: kelasData,
-            extraData: jadwalData,
-          );
 
           final now = DateTime.now();
           final todayStr =
@@ -250,7 +241,6 @@ class _DetailAbsensiPageState extends ConsumerState<DetailAbsensiPage> {
                     _buildTodayPresensiCard(
                       todayJadwal,
                       isSubmitting: submitState.isSubmitting,
-                      isAllam: isAllam,
                     )
                   else
                     Card(
@@ -280,7 +270,7 @@ class _DetailAbsensiPageState extends ConsumerState<DetailAbsensiPage> {
 
                   const SizedBox(height: 20),
                   Text(
-                    '📋 Riwayat Jadwal Bulan $monthLabel (${listJadwal.length})',
+                    'Riwayat Jadwal Bulan $monthLabel (${listJadwal.length})',
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
@@ -382,8 +372,8 @@ class _DetailAbsensiPageState extends ConsumerState<DetailAbsensiPage> {
                                     ),
                                     const SizedBox(height: 2),
                                     Text(
-                                      isAllam
-                                          ? 'Batas: $waktuIsi Menit | Kode: ${kodeUnik.isNotEmpty ? kodeUnik : "-"}'
+                                      kodeUnik.isNotEmpty
+                                          ? 'Batas: $waktuIsi Menit | Kode: $kodeUnik'
                                           : 'Batas: $waktuIsi Menit',
                                       style: TextStyle(
                                         fontSize: 11,
@@ -475,7 +465,7 @@ class _DetailAbsensiPageState extends ConsumerState<DetailAbsensiPage> {
                                         context: context,
                                         jadwalId: itemMap['id'] as int? ?? 0,
                                         tanggal: tanggal,
-                                        autoKode: isAllam ? kodeUnik : null,
+                                        autoKode: kodeUnik.isNotEmpty ? kodeUnik : null,
                                       );
                                     },
                                     child: const Text(
@@ -491,7 +481,7 @@ class _DetailAbsensiPageState extends ConsumerState<DetailAbsensiPage> {
                     },
                   ),
 
-                  if (kDebugMode && isAllam) ...[
+                  if (kDebugMode) ...[
                     const SizedBox(height: 20),
                     RawJsonCard(
                       title: 'Raw JSON Jadwal Absensi',
@@ -512,7 +502,6 @@ class _DetailAbsensiPageState extends ConsumerState<DetailAbsensiPage> {
   Widget _buildTodayPresensiCard(
     Map todayJadwal, {
     required bool isSubmitting,
-    required bool isAllam,
   }) {
     final jadwalId = todayJadwal['id'] as int? ?? 0;
     final tanggal = todayJadwal['tanggal']?.toString() ?? '-';
@@ -623,7 +612,7 @@ class _DetailAbsensiPageState extends ConsumerState<DetailAbsensiPage> {
                     child: TextField(
                       controller: _todayKodeController,
                       decoration: InputDecoration(
-                        hintText: isAllam && kodeUnik.isNotEmpty
+                        hintText: kodeUnik.isNotEmpty
                             ? 'Kode Presensi (cth: $kodeUnik)'
                             : 'Masukkan Kode Presensi',
                         contentPadding: const EdgeInsets.symmetric(
@@ -673,7 +662,7 @@ class _DetailAbsensiPageState extends ConsumerState<DetailAbsensiPage> {
                   ),
                 ],
               ),
-              if (isAllam && kodeUnik.isNotEmpty) ...[
+              if (kodeUnik.isNotEmpty) ...[
                 const SizedBox(height: 8),
                 InkWell(
                   onTap: () {

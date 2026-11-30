@@ -107,8 +107,8 @@ class DailyBriefingEngine {
         DailyAgendaItem(
           badge: isUrgent ? 'UPDATE WAJIB' : 'UPDATE TERSEDIA',
           title: isUrgent
-              ? 'Pembaruan Kritis v${updateInfo.latestVersion} Wajib Dipasang! 🚨'
-              : 'Versi Baru MyIDN v${updateInfo.latestVersion} Tersedia! 🎉',
+              ? 'Pembaruan Kritis v${updateInfo.latestVersion} Wajib Dipasang'
+              : 'Versi Baru MyIDN v${updateInfo.latestVersion} Tersedia',
           subtitle: isUrgent
               ? 'Versi lama tidak didukung. Wajib perbarui sekarang'
               : 'Tekan untuk melihat catatan rilis & unduh versi terbaru',

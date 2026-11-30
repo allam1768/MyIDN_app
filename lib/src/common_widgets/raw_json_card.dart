@@ -14,7 +14,7 @@ class RawJsonCard extends StatelessWidget {
   const RawJsonCard({
     super.key,
     required this.title,
-    this.icon = Icons.code,
+    this.icon = Icons.code_rounded,
     this.color = Colors.blueGrey,
     required this.data,
     this.initiallyExpanded = false,
@@ -71,11 +71,11 @@ class RawJsonCard extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             IconButton(
-              icon: const Icon(Icons.copy, size: 18),
+              icon: const Icon(Icons.copy_rounded, size: 18),
               tooltip: 'Salin JSON',
               onPressed: () => _copyToClipboard(context, prettyText),
             ),
-            const Icon(Icons.expand_more),
+            const Icon(Icons.expand_more_rounded),
           ],
         ),
         children: [

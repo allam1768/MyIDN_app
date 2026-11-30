@@ -32,13 +32,15 @@ class _PoinKebaikanPageState extends State<PoinKebaikanPage> {
   void initState() {
     super.initState();
     // Cari nama yang paling mirip dari list Google Form
-    final defaultTarget =
-        widget.initialUserName?.trim() ?? 'Allam Permata Putra';
+    final defaultTarget = widget.initialUserName?.trim() ?? '';
     final matched = PoinKebaikanConfig.namaList.firstWhere(
       (n) =>
-          n.toLowerCase().contains(defaultTarget.toLowerCase()) ||
-          defaultTarget.toLowerCase().contains(n.toLowerCase()),
-      orElse: () => 'Allam Permata Putra',
+          defaultTarget.isNotEmpty &&
+          (n.toLowerCase().contains(defaultTarget.toLowerCase()) ||
+              defaultTarget.toLowerCase().contains(n.toLowerCase())),
+      orElse: () => PoinKebaikanConfig.namaList.isNotEmpty
+          ? PoinKebaikanConfig.namaList.first
+          : 'Mahasiswa',
     );
     _selectedNama = matched;
   }

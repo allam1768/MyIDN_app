@@ -235,66 +235,7 @@ void main() {
     );
   });
 
-  group('DashboardUtils Authorization Tests', () {
-    test(
-      'isAllamPermataPutra returns true for Allam Permata Putra name string',
-      () {
-        expect(
-          DashboardUtils.isAllamPermataPutra(name: 'Allam Permata Putra'),
-          isTrue,
-        );
-        expect(
-          DashboardUtils.isAllamPermataPutra(name: 'allam permata putra'),
-          isTrue,
-        );
-        expect(
-          DashboardUtils.isAllamPermataPutra(name: 'ALLAM PERMATA PUTRA'),
-          isTrue,
-        );
-      },
-    );
-
-    test(
-      'isAllamPermataPutra returns true from nested payload / extraData',
-      () {
-        final mockJadwalPayload = {
-          'props': {
-            'auth': {
-              'user': {'name': 'Allam Permata Putra', 'username': 'allam123'},
-            },
-          },
-        };
-
-        expect(
-          DashboardUtils.isAllamPermataPutra(extraData: mockJadwalPayload),
-          isTrue,
-        );
-      },
-    );
-
-    test(
-      'isAllamPermataPutra returns false for other students or malformed data',
-      () {
-        expect(
-          DashboardUtils.isAllamPermataPutra(name: 'Muhammad Budi Santoso'),
-          isFalse,
-        );
-        expect(
-          DashboardUtils.isAllamPermataPutra(
-            dashboardData: {
-              'props': {
-                'auth': {
-                  'user': {'name': 'Siti Aminah'},
-                },
-              },
-            },
-          ),
-          isFalse,
-        );
-        expect(DashboardUtils.isAllamPermataPutra(), isFalse);
-      },
-    );
-
+  group('DashboardUtils Schedule Extraction Tests', () {
     test('extractJadwalMatkulHariIni and extractJadwalMatkulMendatang extract safely', () {
       final mock = {
         'props': {

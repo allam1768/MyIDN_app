@@ -88,6 +88,52 @@ class _JadwalKuliahSectionState extends ConsumerState<JadwalKuliahSection> {
     return AppDateUtils.formatShortPillDate(dt);
   }
 
+  Widget _buildStatusChip({
+    required String label,
+    required IconData icon,
+    required bool isSelected,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
+    return Expanded(
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(10.r),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          padding: EdgeInsets.symmetric(vertical: 9.h),
+          decoration: BoxDecoration(
+            color: isSelected ? color.withValues(alpha: 0.12) : const Color(0xFFF9FAFB),
+            borderRadius: BorderRadius.circular(10.r),
+            border: Border.all(
+              color: isSelected ? color : const Color(0xFFE5E7EB),
+              width: isSelected ? 1.5.w : 1.w,
+            ),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                icon,
+                size: 16.sp,
+                color: isSelected ? color : const Color(0xFF9CA3AF),
+              ),
+              SizedBox(height: 3.h),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 11.5.sp,
+                  fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                  color: isSelected ? color : const Color(0xFF4B5563),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   void _showPresensiDialog({
     required BuildContext context,
     required Map<String, dynamic> item,
@@ -102,213 +148,412 @@ class _JadwalKuliahSectionState extends ConsumerState<JadwalKuliahSection> {
         '';
     final ruangan = item['ruangan']?.toString() ?? '-';
 
+    final bool bolehPilihStatus = item['boleh_pilih_status'] == true ||
+        item['boleh_pilih_status'] == 1 ||
+        item['boleh_pilih_status']?.toString() == 'true';
+    final bool bebasWaktu = item['bebas_waktu'] == true ||
+        item['bebas_waktu'] == 1 ||
+        item['bebas_waktu']?.toString() == 'true';
+
     final textController = TextEditingController(text: defaultKode);
+    String selectedStatus = 'hadir';
 
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (ctx) {
-        return Container(
-          padding: EdgeInsets.fromLTRB(
-            20.w,
-            20.h,
-            20.w,
-            MediaQuery.of(ctx).viewInsets.bottom + 24.h,
-          ),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 40.w,
-                  height: 4.h,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFE5E7EB),
-                    borderRadius: BorderRadius.circular(2.r),
-                  ),
-                ),
+        return StatefulBuilder(
+          builder: (sheetContext, setModalState) {
+            final isHadir = selectedStatus == 'hadir';
+            final activeColor = isHadir
+                ? const Color(0xFF16A34A)
+                : (selectedStatus == 'izin'
+                    ? const Color(0xFFD97706)
+                    : const Color(0xFFDC2626));
+
+            return Container(
+              padding: EdgeInsets.fromLTRB(
+                20.w,
+                20.h,
+                20.w,
+                MediaQuery.of(ctx).viewInsets.bottom + 24.h,
               ),
-              SizedBox(height: 16.h),
-              Row(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    padding: EdgeInsets.all(8.r),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFEFF6FF),
-                      borderRadius: BorderRadius.circular(10.r),
-                    ),
-                    child: Icon(
-                      Icons.calendar_month_rounded,
-                      color: const Color(0xFF1F81FF),
-                      size: 20.sp,
+                  Center(
+                    child: Container(
+                      width: 40.w,
+                      height: 4.h,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFE5E7EB),
+                        borderRadius: BorderRadius.circular(2.r),
+                      ),
                     ),
                   ),
-                  SizedBox(width: 10.w),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                  SizedBox(height: 16.h),
+                  Row(
+                    children: [
+                      Container(
+                        padding: EdgeInsets.all(8.r),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFEFF6FF),
+                          borderRadius: BorderRadius.circular(10.r),
+                        ),
+                        child: Icon(
+                          Icons.calendar_month_rounded,
+                          color: const Color(0xFF1F81FF),
+                          size: 20.sp,
+                        ),
+                      ),
+                      SizedBox(width: 10.w),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Presensi Kuliah Dosen',
+                              style: TextStyle(
+                                fontSize: 16.sp,
+                                fontWeight: FontWeight.bold,
+                                color: const Color(0xFF111827),
+                              ),
+                            ),
+                            Text(
+                              '$matkul ($namaKelas)',
+                              style: TextStyle(
+                                fontSize: 12.sp,
+                                color: const Color(0xFF6B7280),
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: 14.h),
+
+                  // Info Ruang & Jam + Pill Bebas Waktu
+                  Container(
+                    padding: EdgeInsets.all(12.r),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF9FAFB),
+                      borderRadius: BorderRadius.circular(10.r),
+                      border: Border.all(color: const Color(0xFFE5E7EB)),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          'Presensi Kuliah Dosen',
-                          style: TextStyle(
-                            fontSize: 16.sp,
-                            fontWeight: FontWeight.bold,
-                            color: const Color(0xFF111827),
-                          ),
-                        ),
-                        Text(
-                          '$matkul ($namaKelas)',
+                          'Ruang: $ruangan',
                           style: TextStyle(
                             fontSize: 12.sp,
-                            color: const Color(0xFF6B7280),
+                            fontWeight: FontWeight.w600,
+                            color: const Color(0xFF374151),
                           ),
-                          overflow: TextOverflow.ellipsis,
+                        ),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (bebasWaktu) ...[
+                              Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 6.w,
+                                  vertical: 2.h,
+                                ),
+                                margin: EdgeInsets.only(right: 6.w),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFEFF6FF),
+                                  borderRadius: BorderRadius.circular(4.r),
+                                  border: Border.all(color: const Color(0xFFBFDBFE)),
+                                ),
+                                child: Text(
+                                  'Bebas Waktu',
+                                  style: TextStyle(
+                                    fontSize: 10.sp,
+                                    fontWeight: FontWeight.bold,
+                                    color: const Color(0xFF1D4ED8),
+                                  ),
+                                ),
+                              ),
+                            ],
+                            Text(
+                              '${item['jam_mulai'] ?? '-'} - ${item['jam_selesai'] ?? '-'} WIB',
+                              style: TextStyle(
+                                fontSize: 12.sp,
+                                fontWeight: FontWeight.w600,
+                                color: const Color(0xFF1F81FF),
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
                   ),
+                  SizedBox(height: 14.h),
+
+                  // Mode Indicator Banner
+                  if (bolehPilihStatus) ...[
+                    Container(
+                      width: double.infinity,
+                      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF0FDF4),
+                        borderRadius: BorderRadius.circular(10.r),
+                        border: Border.all(color: const Color(0xFFBBF7D0)),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.touch_app_rounded,
+                            color: const Color(0xFF16A34A),
+                            size: 18.sp,
+                          ),
+                          SizedBox(width: 8.w),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Mode Presensi Mandiri Aktif',
+                                  style: TextStyle(
+                                    fontSize: 12.sp,
+                                    fontWeight: FontWeight.bold,
+                                    color: const Color(0xFF15803D),
+                                  ),
+                                ),
+                                SizedBox(height: 1.h),
+                                Text(
+                                  'Dosen membebaskan presensi tanpa kode. Silakan pilih status kehadiran di bawah.',
+                                  style: TextStyle(
+                                    fontSize: 10.5.sp,
+                                    color: const Color(0xFF166534),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    SizedBox(height: 14.h),
+                  ] else if (defaultKode.isNotEmpty) ...[
+                    Container(
+                      width: double.infinity,
+                      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFEFF6FF),
+                        borderRadius: BorderRadius.circular(10.r),
+                        border: Border.all(color: const Color(0xFFBFDBFE)),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.vpn_key_rounded,
+                            color: const Color(0xFF2563EB),
+                            size: 16.sp,
+                          ),
+                          SizedBox(width: 8.w),
+                          Expanded(
+                            child: Text(
+                              'Kode unik presensi otomatis terisi: $defaultKode',
+                              style: TextStyle(
+                                fontSize: 11.sp,
+                                fontWeight: FontWeight.w600,
+                                color: const Color(0xFF1D4ED8),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    SizedBox(height: 14.h),
+                  ],
+
+                  // Pilihan Status (Hadir, Izin, Sakit)
+                  Text(
+                    'Pilih Status Kehadiran',
+                    style: TextStyle(
+                      fontSize: 12.sp,
+                      fontWeight: FontWeight.w600,
+                      color: const Color(0xFF374151),
+                    ),
+                  ),
+                  SizedBox(height: 8.h),
+                  Row(
+                    children: [
+                      _buildStatusChip(
+                        label: 'Hadir',
+                        icon: Icons.check_circle_outline_rounded,
+                        isSelected: selectedStatus == 'hadir',
+                        color: const Color(0xFF16A34A),
+                        onTap: () => setModalState(() => selectedStatus = 'hadir'),
+                      ),
+                      SizedBox(width: 8.w),
+                      _buildStatusChip(
+                        label: 'Izin',
+                        icon: Icons.info_outline_rounded,
+                        isSelected: selectedStatus == 'izin',
+                        color: const Color(0xFFD97706),
+                        onTap: () => setModalState(() => selectedStatus = 'izin'),
+                      ),
+                      SizedBox(width: 8.w),
+                      _buildStatusChip(
+                        label: 'Sakit',
+                        icon: Icons.medical_services_rounded,
+                        isSelected: selectedStatus == 'sakit',
+                        color: const Color(0xFFDC2626),
+                        onTap: () => setModalState(() => selectedStatus = 'sakit'),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: 16.h),
+
+                  // Input Kode Presensi
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        bolehPilihStatus ? 'Kode Presensi (Opsional)' : 'Kode Presensi',
+                        style: TextStyle(
+                          fontSize: 12.sp,
+                          fontWeight: FontWeight.w600,
+                          color: const Color(0xFF374151),
+                        ),
+                      ),
+                      if (bolehPilihStatus)
+                        Text(
+                          'Tidak wajib diisi',
+                          style: TextStyle(
+                            fontSize: 10.5.sp,
+                            color: const Color(0xFF16A34A),
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                    ],
+                  ),
+                  SizedBox(height: 6.h),
+                  TextField(
+                    controller: textController,
+                    autofocus: !bolehPilihStatus && defaultKode.isEmpty,
+                    textCapitalization: TextCapitalization.characters,
+                    style: TextStyle(
+                      fontSize: 14.sp,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 1.5,
+                    ),
+                    decoration: InputDecoration(
+                      hintText: bolehPilihStatus
+                          ? 'Bisa dikosongkan jika mode mandiri'
+                          : 'Masukkan kode unik presensi',
+                      hintStyle: TextStyle(
+                        fontSize: 12.5.sp,
+                        letterSpacing: 0,
+                        fontWeight: FontWeight.normal,
+                        color: const Color(0xFF9CA3AF),
+                      ),
+                      filled: true,
+                      fillColor: const Color(0xFFF9FAFB),
+                      contentPadding: EdgeInsets.symmetric(
+                        horizontal: 14.w,
+                        vertical: 12.h,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10.r),
+                        borderSide: const BorderSide(color: Color(0xFFD1D5DB)),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10.r),
+                        borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10.r),
+                        borderSide: BorderSide(color: activeColor, width: 1.5),
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: 20.h),
+
+                  // Tombol Kirim / Konfirmasi Presensi
+                  SizedBox(
+                    width: double.infinity,
+                    height: 46.h,
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: activeColor,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10.r),
+                        ),
+                      ),
+                      onPressed: () async {
+                        final kode = textController.text.trim();
+                        if (!bolehPilihStatus && defaultKode.isEmpty && kode.isEmpty) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Harap masukkan kode unik presensi dari dosen!'),
+                              backgroundColor: Color(0xFFDC2626),
+                            ),
+                          );
+                          return;
+                        }
+
+                        Navigator.pop(ctx);
+
+                        final result = await ref
+                            .read(presensiSubmitControllerProvider.notifier)
+                            .submitMatkul(
+                              kodeKelas: kodeKelas,
+                              jadwalId: jadwalId,
+                              kodePresensi: kode,
+                              status: selectedStatus,
+                            );
+
+                        if (!context.mounted) return;
+                        if (result.success) {
+                          ref.invalidate(dashboardMahasiswaProvider);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                'Presensi ${selectedStatus.toUpperCase()} kuliah berhasil dikirim!',
+                              ),
+                              backgroundColor: const Color(0xFF16A34A),
+                            ),
+                          );
+                        } else {
+                          final msg = result.message ??
+                              'Gagal mengirim presensi. Periksa kembali jam kuliah atau kode presensi.';
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(msg),
+                              backgroundColor: const Color(0xFFDC2626),
+                            ),
+                          );
+                        }
+                      },
+                      child: Text(
+                        bolehPilihStatus
+                            ? 'Konfirmasi Presensi (${selectedStatus.toUpperCase()})'
+                            : 'Kirim Presensi (${selectedStatus.toUpperCase()})',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 13.5.sp,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
                 ],
               ),
-              SizedBox(height: 16.h),
-              Container(
-                padding: EdgeInsets.all(12.r),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF9FAFB),
-                  borderRadius: BorderRadius.circular(10.r),
-                  border: Border.all(color: const Color(0xFFE5E7EB)),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'Ruang: $ruangan',
-                      style: TextStyle(
-                        fontSize: 12.sp,
-                        fontWeight: FontWeight.w600,
-                        color: const Color(0xFF374151),
-                      ),
-                    ),
-                    Text(
-                      '${item['jam_mulai'] ?? '-'} - ${item['jam_selesai'] ?? '-'} WIB',
-                      style: TextStyle(
-                        fontSize: 12.sp,
-                        fontWeight: FontWeight.w600,
-                        color: const Color(0xFF1F81FF),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              SizedBox(height: 16.h),
-              Text(
-                'Kode Presensi',
-                style: TextStyle(
-                  fontSize: 12.sp,
-                  fontWeight: FontWeight.w600,
-                  color: const Color(0xFF374151),
-                ),
-              ),
-              SizedBox(height: 6.h),
-              TextField(
-                controller: textController,
-                autofocus: defaultKode.isEmpty,
-                textCapitalization: TextCapitalization.characters,
-                style: TextStyle(
-                  fontSize: 14.sp,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 1.5,
-                ),
-                decoration: InputDecoration(
-                  hintText: 'Masukkan kode unik presensi',
-                  hintStyle: TextStyle(
-                    fontSize: 13.sp,
-                    letterSpacing: 0,
-                    fontWeight: FontWeight.normal,
-                    color: const Color(0xFF9CA3AF),
-                  ),
-                  filled: true,
-                  fillColor: const Color(0xFFF9FAFB),
-                  contentPadding: EdgeInsets.symmetric(
-                    horizontal: 14.w,
-                    vertical: 12.h,
-                  ),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10.r),
-                    borderSide: const BorderSide(color: Color(0xFFD1D5DB)),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10.r),
-                    borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10.r),
-                    borderSide: const BorderSide(color: Color(0xFF1F81FF), width: 1.5),
-                  ),
-                ),
-              ),
-              SizedBox(height: 20.h),
-              SizedBox(
-                width: double.infinity,
-                height: 44.h,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF1F81FF),
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10.r),
-                    ),
-                  ),
-                  onPressed: () async {
-                    final kode = textController.text.trim();
-                    if (kode.isEmpty) return;
-                    Navigator.pop(ctx);
-
-                    final result = await ref
-                        .read(presensiSubmitControllerProvider.notifier)
-                        .submitMatkul(
-                          kodeKelas: kodeKelas,
-                          jadwalId: jadwalId,
-                          kodePresensi: kode,
-                          status: 'hadir',
-                        );
-
-                    if (!context.mounted) return;
-                    if (result.success) {
-                      ref.invalidate(dashboardMahasiswaProvider);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Presensi hadir kuliah berhasil dikirim!'),
-                          backgroundColor: Color(0xFF16A34A),
-                        ),
-                      );
-                    } else {
-                      final msg = result.message ?? 'Gagal mengirim presensi. Periksa kembali kode atau jam kuliah.';
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(msg),
-                          backgroundColor: const Color(0xFFDC2626),
-                        ),
-                      );
-                    }
-                  },
-                  child: Text(
-                    'Kirim Presensi',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 13.sp,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
+            );
+          },
         );
       },
     );
@@ -604,7 +849,7 @@ class _JadwalKuliahSectionState extends ConsumerState<JadwalKuliahSection> {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(
-                                Icons.meeting_room_outlined,
+                                Icons.meeting_room_rounded,
                                 size: 12.sp,
                                 color: const Color(0xFF9CA3AF),
                               ),
@@ -622,7 +867,7 @@ class _JadwalKuliahSectionState extends ConsumerState<JadwalKuliahSection> {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(
-                                Icons.auto_stories_outlined,
+                                Icons.auto_stories_rounded,
                                 size: 12.sp,
                                 color: const Color(0xFF9CA3AF),
                               ),
@@ -649,24 +894,58 @@ class _JadwalKuliahSectionState extends ConsumerState<JadwalKuliahSection> {
                           alignment: WrapAlignment.end,
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            if (isPresent)
-                              Container(
+                            if (isPresent) () {
+                              final statusLower = presensiStatus.toLowerCase();
+                              final isHadir = statusLower == 'hadir';
+                              final isIzin = statusLower == 'izin';
+                              final isSakit = statusLower == 'sakit';
+
+                              final Color bgColor = isHadir
+                                  ? const Color(0xFFF0FDF4)
+                                  : (isIzin
+                                      ? const Color(0xFFFFFBEB)
+                                      : (isSakit
+                                          ? const Color(0xFFFEF2F2)
+                                          : const Color(0xFFF3F4F6)));
+                              final Color borderColor = isHadir
+                                  ? const Color(0xFFBBF7D0)
+                                  : (isIzin
+                                      ? const Color(0xFFFDE68A)
+                                      : (isSakit
+                                          ? const Color(0xFFFECACA)
+                                          : const Color(0xFFE5E7EB)));
+                              final Color textColor = isHadir
+                                  ? const Color(0xFF15803D)
+                                  : (isIzin
+                                      ? const Color(0xFFB45309)
+                                      : (isSakit
+                                          ? const Color(0xFFB91C1C)
+                                          : const Color(0xFF4B5563)));
+                              final IconData icon = isHadir
+                                  ? Icons.check_circle_rounded
+                                  : (isIzin
+                                      ? Icons.info_rounded
+                                      : (isSakit
+                                          ? Icons.medical_services_rounded
+                                          : Icons.schedule_rounded));
+
+                              return Container(
                                 padding: EdgeInsets.symmetric(
                                   horizontal: 10.w,
                                   vertical: 5.5.h,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFF0FDF4),
+                                  color: bgColor,
                                   borderRadius: BorderRadius.circular(8.r),
-                                  border: Border.all(color: const Color(0xFFBBF7D0)),
+                                  border: Border.all(color: borderColor),
                                 ),
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     Icon(
-                                      Icons.check_circle_rounded,
+                                      icon,
                                       size: 12.sp,
-                                      color: const Color(0xFF15803D),
+                                      color: textColor,
                                     ),
                                     SizedBox(width: 4.w),
                                     Text(
@@ -674,12 +953,13 @@ class _JadwalKuliahSectionState extends ConsumerState<JadwalKuliahSection> {
                                       style: TextStyle(
                                         fontSize: 10.5.sp,
                                         fontWeight: FontWeight.w700,
-                                        color: const Color(0xFF15803D),
+                                        color: textColor,
                                       ),
                                     ),
                                   ],
                                 ),
-                              )
+                              );
+                            }()
                             else
                               InkWell(
                                 onTap: () => _showPresensiDialog(
@@ -1039,7 +1319,7 @@ class _JadwalKuliahSectionState extends ConsumerState<JadwalKuliahSection> {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Icon(
-                                    Icons.meeting_room_outlined,
+                                    Icons.meeting_room_rounded,
                                     size: 10.sp,
                                     color: const Color(0xFF1D4ED8),
                                   ),

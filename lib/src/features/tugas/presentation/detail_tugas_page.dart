@@ -221,7 +221,7 @@ class DetailTugasPage extends ConsumerWidget {
                   ),
                   const SizedBox(height: 20),
                   Text(
-                    '📝 Daftar Tugas (${tugasList.length})',
+                    'Daftar Tugas (${tugasList.length})',
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
@@ -614,7 +614,7 @@ class DetailTugasPage extends ConsumerWidget {
                                   const Divider(height: 1),
                                   const SizedBox(height: 8),
                                   const Text(
-                                    '📎 Lampiran Tugas dari Dosen:',
+                                    'Lampiran Tugas dari Dosen:',
                                     style: TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.bold,
@@ -982,7 +982,7 @@ class _SubmitTugasBottomSheetState
               SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  'Tugas harian berhasil dikumpulkan! 🎉',
+                  'Tugas harian berhasil dikumpulkan',
                   style: TextStyle(fontWeight: FontWeight.bold),
                 ),
               ),

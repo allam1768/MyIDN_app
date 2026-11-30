@@ -12,7 +12,14 @@ import 'dashboard_providers.dart';
 import 'dashboard_utils.dart';
 
 class ProfilePage extends ConsumerStatefulWidget {
-  const ProfilePage({super.key});
+  final bool isTab;
+  final VoidCallback? onBackToHome;
+
+  const ProfilePage({
+    super.key,
+    this.isTab = false,
+    this.onBackToHome,
+  });
 
   @override
   ConsumerState<ProfilePage> createState() => _ProfilePageState();
@@ -69,7 +76,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Aplikasi sudah dalam versi terbaru (v${updateInfo.currentVersion}) 👍',
+              'Aplikasi sudah dalam versi terbaru (v${updateInfo.currentVersion})',
             ),
             backgroundColor: const Color(0xFF16A34A),
             behavior: SnackBarBehavior.floating,
@@ -249,11 +256,20 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
             color: const Color(0xFF111827),
           ),
         ),
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new_rounded, size: 18.sp),
-          color: const Color(0xFF111827),
-          onPressed: () => Navigator.pop(context),
-        ),
+        automaticallyImplyLeading: !widget.isTab,
+        leading: widget.isTab
+            ? (widget.onBackToHome != null
+                ? IconButton(
+                    icon: Icon(Icons.arrow_back_ios_new_rounded, size: 18.sp),
+                    color: const Color(0xFF111827),
+                    onPressed: widget.onBackToHome,
+                  )
+                : null)
+            : IconButton(
+                icon: Icon(Icons.arrow_back_ios_new_rounded, size: 18.sp),
+                color: const Color(0xFF111827),
+                onPressed: () => Navigator.pop(context),
+              ),
       ),
       body: RefreshIndicator(
         onRefresh: () async {
@@ -263,7 +279,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
         },
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+          padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, widget.isTab ? 130.h : 24.h),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -296,11 +312,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                       height: 70.r,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFF1F81FF), Color(0xFF0057BF)],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
+                        color: const Color(0xFF1F81FF),
                         border: Border.all(color: Colors.white, width: 2.5.w),
                         boxShadow: [
                           BoxShadow(

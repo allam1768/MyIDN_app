@@ -102,7 +102,7 @@ class TaskItemCard extends StatelessWidget {
                 child: Icon(
                   isSelesai
                       ? Icons.check_circle_outline_rounded
-                      : Icons.assignment_outlined,
+                      : Icons.assignment_rounded,
                   color: isSelesai
                       ? Colors.green.shade700
                       : const Color(0xFF1F81FF),

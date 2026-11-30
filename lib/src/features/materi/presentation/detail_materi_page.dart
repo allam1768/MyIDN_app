@@ -126,7 +126,7 @@ class DetailMateriPage extends ConsumerWidget {
               onPressed: () => _openFileUrl(context, url),
               icon: const Icon(Icons.slideshow_rounded, size: 20),
               label: const Text(
-                '📽️ Buka Presentasi (PPT / Google Slides)',
+                'Buka Presentasi (PPT / Google Slides)',
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
               style: ElevatedButton.styleFrom(
@@ -154,7 +154,7 @@ class DetailMateriPage extends ConsumerWidget {
                   color: Colors.red,
                 ),
                 label: const Text(
-                  '📥 Unduh Slide sebagai PDF',
+                  'Unduh Slide sebagai PDF',
                   style: TextStyle(
                     color: Colors.red,
                     fontWeight: FontWeight.w600,
@@ -181,7 +181,7 @@ class DetailMateriPage extends ConsumerWidget {
             child: ElevatedButton.icon(
               onPressed: () => _openFileUrl(context, url),
               icon: const Icon(Icons.description, size: 20),
-              label: const Text('📄 Buka Dokumen (Google Docs)'),
+              label: const Text('Buka Dokumen (Google Docs)'),
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.blue.shade700,
                 foregroundColor: Colors.white,
@@ -207,7 +207,7 @@ class DetailMateriPage extends ConsumerWidget {
                   color: Colors.red,
                 ),
                 label: const Text(
-                  '📥 Unduh Dokumen sebagai PDF',
+                  'Unduh Dokumen sebagai PDF',
                   style: TextStyle(
                     color: Colors.red,
                     fontWeight: FontWeight.w600,
@@ -232,7 +232,7 @@ class DetailMateriPage extends ConsumerWidget {
         child: ElevatedButton.icon(
           onPressed: () => _openFileUrl(context, url),
           icon: const Icon(Icons.picture_as_pdf, size: 20),
-          label: const Text('📕 Buka File Dokumen PDF'),
+          label: const Text('Buka File Dokumen PDF'),
           style: ElevatedButton.styleFrom(
             backgroundColor: Colors.red.shade700,
             foregroundColor: Colors.white,
@@ -252,8 +252,8 @@ class DetailMateriPage extends ConsumerWidget {
         icon: const Icon(Icons.open_in_new, size: 18),
         label: Text(
           url.length > 35
-              ? '🔗 Buka Link: ${url.substring(0, 35)}...'
-              : '🔗 Buka: $url',
+              ? 'Buka Link: ${url.substring(0, 35)}...'
+              : 'Buka: $url',
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
@@ -328,7 +328,7 @@ class DetailMateriPage extends ConsumerWidget {
                   ),
                   const SizedBox(height: 20),
                   Text(
-                    '📄 Daftar File Materi (${materiList.length})',
+                    'Daftar File Materi (${materiList.length})',
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,

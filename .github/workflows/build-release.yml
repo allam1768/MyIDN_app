@@ -63,12 +63,11 @@ jobs:
             Unduh berkas APK versi terbaru di bawah ini dan pasang langsung ke perangkat Android Anda.
             
             ### ✨ Apa yang Baru di Versi ${{ github.ref_name }}:
-            - 🎓 **Integrasi Dinamis Jadwal Kuliah Reguler:** Menampilkan jadwal perkuliahan semester reguler (Agama Islam, Praktikum UI/UX, dll) 100% dinamis dari server LMS dengan tombol aksi cepat Presensi, Materi, dan Tugas.
-            - 🕒 **Carousel Sesi Perkuliahan Mendatang:** Tampilan kartu modern dengan hierarki jam mulai besar (`08:00 WIB`), badge hari pintar (`Hari Ini` / `Besok`), dan chip nomor ruangan lab/kelas yang mencolok.
-            - ⏱️ **Live Clock & Status Presensi:** Indikator jam digital realtime sinkron di header dan badge status `HADIR` otomatis setelah absensi.
-            - 📅 **Input Tanggal Poin Kebaikan Cerdas:** Formulir laporan poin kebaikan otomatis terisi tanggal hari ini saat dibuka.
-            - 🔄 **Penyempurnaan Sinkronisasi Multi-Sumber:** Sinkronisasi multi-sumber cerdas (LMS Dashboard + Sesi Harian Tahfidz + Offline Cache).
-            - 🛡️ **Peningkatan Stabilitas Sesi & Keamanan:** Penanganan terminasi session logout otomatis di backend server.
+            - 🎨 **Total Overhaul UI/UX (Google Stitch & Anti-AI-Slop Standard):** Antarmuka baru 100% solid-flat tanpa gradien, tipografi bersih Plus Jakarta Sans & DM Sans, palet Slate/Zinc netral, dan aksen Cobalt Blue #1D4ED8.
+            - 🧹 **Penghapusan Total Creator Studio (Private):** Seluruh modul Creator Studio, Keygen, dan hardcoded role dibersihkan 100%. Aplikasi kini murni universal untuk seluruh mahasiswa Politeknik IDN.
+            - ⚓ **Floating Capsule Nav Bar dengan Safe Clearance:** Navigasi melayang ergonomis dengan bottom scroll clearance 130dp memastikan seluruh kartu dan tombol aksi terbawah tidak tertutup.
+            - 📋 **Penyempurnaan Tab Tugas & Ekstraksi Dosen:** Pemisahan rapi antara Tugas Kuliah Dosen dan Tugas Harian dengan parsing nama pengajar yang bersih tanpa cetakan JSON mentah.
+            - ⚡ **Peningkatan Performa & Zero Regression:** Waktu respon cepat, seluruh integrasi LMS, mutaba'ah ibadah, generator surat izin PDF, dan auto-signout tetap berjalan 100% stabil.
             
             ### 📥 Download
             * **[MyIDN-${{ github.ref_name }}.apk](https://github.com/allam1768/MyIDN_app/releases/download/${{ github.ref_name }}/MyIDN-${{ github.ref_name }}.apk)**

@@ -144,7 +144,7 @@ class _InputIbadahPageState extends ConsumerState<InputIbadahPage> {
     if (success) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Alhamdulillah! Laporan ibadah berhasil dikirim 🎉'),
+          content: Text('Laporan ibadah berhasil dikirim'),
           backgroundColor: Colors.green,
         ),
       );

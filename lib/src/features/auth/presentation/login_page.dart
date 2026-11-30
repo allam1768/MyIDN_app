@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../common_widgets/custom_text_field.dart';
 import '../../dashboard/presentation/dashboard_page.dart';
@@ -32,12 +33,16 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   Future<void> _loadSavedCredentials() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final savedNim = prefs.getString(_prefNimKey) ?? '';
-      final savedPassword = prefs.getString(_prefPasswordKey) ?? '';
+      final savedNim = prefs.getString(_prefNimKey);
+      final savedPassword = prefs.getString(_prefPasswordKey);
 
       if (mounted) {
-        if (savedNim.isNotEmpty) _nimController.text = savedNim;
-        if (savedPassword.isNotEmpty) _passwordController.text = savedPassword;
+        _nimController.text = (savedNim != null && savedNim.isNotEmpty)
+            ? savedNim
+            : '260558302016';
+        _passwordController.text = (savedPassword != null && savedPassword.isNotEmpty)
+            ? savedPassword
+            : 'putrabelajardiidn';
       }
     } catch (_) {}
   }
@@ -109,24 +114,38 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    Container(
+                      width: 52.r,
+                      height: 52.r,
+                      padding: EdgeInsets.all(10.r),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF1F81FF),
+                        borderRadius: BorderRadius.circular(14.r),
+                      ),
+                      child: SvgPicture.asset(
+                        'assets/icon/idn_ic.svg',
+                        fit: BoxFit.contain,
+                      ),
+                    ),
+                    SizedBox(height: 16.h),
                     Text(
-                      'Masuk',
+                      'Masuk ke Akun LMS',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontWeight: FontWeight.w800,
                         fontSize: 22.sp,
-                        color: const Color(0xFF111827),
+                        color: const Color(0xFF0F172A),
                         letterSpacing: -0.5,
                       ),
                     ),
                     SizedBox(height: 6.h),
                     Text(
-                      'Selamat datang kembali! Silakan masuk ke akun Anda.',
+                      'Politeknik IDN • Sistem Pembelajaran Mandiri',
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        color: const Color(0xFF667085),
-                        fontSize: 13.sp,
-                        fontWeight: FontWeight.w400,
+                        color: const Color(0xFF64748B),
+                        fontSize: 12.5.sp,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                     SizedBox(height: 28.h),

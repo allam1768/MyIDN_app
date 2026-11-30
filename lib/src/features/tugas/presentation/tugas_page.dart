@@ -9,7 +9,15 @@ import 'detail_tugas_page.dart';
 
 class TugasPage extends ConsumerStatefulWidget {
   final int initialTab;
-  const TugasPage({super.key, this.initialTab = 0});
+  final bool isTab;
+  final VoidCallback? onBackToHome;
+
+  const TugasPage({
+    super.key,
+    this.initialTab = 0,
+    this.isTab = false,
+    this.onBackToHome,
+  });
 
   @override
   ConsumerState<TugasPage> createState() => _TugasPageState();
@@ -47,14 +55,26 @@ class _TugasPageState extends ConsumerState<TugasPage>
         backgroundColor: Colors.white,
         elevation: 0.5,
         centerTitle: true,
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: Color(0xFF111827),
-            size: 20,
-          ),
-          onPressed: () => Navigator.pop(context),
-        ),
+        automaticallyImplyLeading: !widget.isTab,
+        leading: widget.isTab
+            ? (widget.onBackToHome != null
+                ? IconButton(
+                    icon: const Icon(
+                      Icons.arrow_back_ios_new_rounded,
+                      color: Color(0xFF111827),
+                      size: 20,
+                    ),
+                    onPressed: widget.onBackToHome,
+                  )
+                : null)
+            : IconButton(
+                icon: const Icon(
+                  Icons.arrow_back_ios_new_rounded,
+                  color: Color(0xFF111827),
+                  size: 20,
+                ),
+                onPressed: () => Navigator.pop(context),
+              ),
         title: const Text(
           'Daftar Tugas',
           style: TextStyle(
@@ -152,28 +172,28 @@ class _TugasPageState extends ConsumerState<TugasPage>
           }
 
           return ListView(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.fromLTRB(16, 16, 16, widget.isTab ? 130 : 24),
             children: [
               // Info Banner
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFEFF6FF),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: const Color(0xFFDBEAFE)),
+                  color: const Color(0xFFF1F5F9),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: const Color(0xFFE2E8F0)),
                 ),
                 child: Row(
                   children: [
                     Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF1F81FF),
-                        borderRadius: BorderRadius.circular(12),
+                        color: const Color(0xFF1D4ED8),
+                        borderRadius: BorderRadius.circular(10),
                       ),
                       child: const Icon(
                         Icons.assignment_rounded,
                         color: Colors.white,
-                        size: 22,
+                        size: 20,
                       ),
                     ),
                     const SizedBox(width: 14),
@@ -186,7 +206,7 @@ class _TugasPageState extends ConsumerState<TugasPage>
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFF1E3A8A),
+                              color: Color(0xFF0F172A),
                             ),
                           ),
                           SizedBox(height: 2),
@@ -194,7 +214,7 @@ class _TugasPageState extends ConsumerState<TugasPage>
                             'Pilih mata kuliah untuk melihat tugas aktif, batas deadline, dan upload tugas.',
                             style: TextStyle(
                               fontSize: 12,
-                              color: Color(0xFF1D4ED8),
+                              color: Color(0xFF475569),
                             ),
                           ),
                         ],
@@ -224,9 +244,11 @@ class _TugasPageState extends ConsumerState<TugasPage>
 
                 return Card(
                   margin: const EdgeInsets.only(bottom: 12),
-                  elevation: 1.5,
+                  elevation: 0,
+                  color: Colors.white,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(12),
+                    side: const BorderSide(color: Color(0xFFE2E8F0), width: 1),
                   ),
                   child: InkWell(
                     onTap: kodeKelas.isNotEmpty
@@ -243,7 +265,7 @@ class _TugasPageState extends ConsumerState<TugasPage>
                             );
                           }
                         : null,
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(12),
                     child: Padding(
                       padding: const EdgeInsets.all(16.0),
                       child: Column(
@@ -452,28 +474,28 @@ class _TugasPageState extends ConsumerState<TugasPage>
           );
 
           return ListView(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.fromLTRB(16, 16, 16, widget.isTab ? 130 : 24),
             children: [
               // Info Banner
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFFECE5),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: const Color(0xFFFFDCD0)),
+                  color: const Color(0xFFF1F5F9),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: const Color(0xFFE2E8F0)),
                 ),
                 child: Row(
                   children: [
                     Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFC2410C),
-                        borderRadius: BorderRadius.circular(12),
+                        color: const Color(0xFF1D4ED8),
+                        borderRadius: BorderRadius.circular(10),
                       ),
                       child: const Icon(
                         Icons.assignment_rounded,
                         color: Colors.white,
-                        size: 22,
+                        size: 20,
                       ),
                     ),
                     const SizedBox(width: 14),
@@ -486,7 +508,7 @@ class _TugasPageState extends ConsumerState<TugasPage>
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFF9A3412),
+                              color: Color(0xFF0F172A),
                             ),
                           ),
                           SizedBox(height: 2),
@@ -494,7 +516,7 @@ class _TugasPageState extends ConsumerState<TugasPage>
                             'Klik salah satu kelas harian untuk melihat instruksi dan pengumpulan setoran/tugas.',
                             style: TextStyle(
                               fontSize: 12,
-                              color: Color(0xFFC2410C),
+                              color: Color(0xFF475569),
                             ),
                           ),
                         ],
@@ -538,17 +560,18 @@ class _TugasPageState extends ConsumerState<TugasPage>
                       itemMap['kode_kelas_harian']?.toString() ??
                       itemMap['kode_kelas']?.toString() ??
                       '';
-                  final guru =
-                      itemMap['guru']?.toString() ??
-                      itemMap['dosen']?.toString() ??
-                      itemMap['pengajar']?.toString() ??
-                      '-';
+                  final guru = KelasUtils.extractDosenName(
+                    itemMap['guru'] ?? itemMap['dosen'] ?? itemMap['pengajar'],
+                    itemMap['nama_guru'] ?? itemMap['nama_dosen'],
+                  );
 
                   return Card(
                     margin: const EdgeInsets.only(bottom: 12),
-                    elevation: 1.5,
+                    elevation: 0,
+                    color: Colors.white,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(12),
+                      side: const BorderSide(color: Color(0xFFE2E8F0), width: 1),
                     ),
                     child: InkWell(
                       onTap: kodeKelas.isNotEmpty
@@ -565,21 +588,25 @@ class _TugasPageState extends ConsumerState<TugasPage>
                               );
                             }
                           : null,
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(12),
                       child: Padding(
                         padding: const EdgeInsets.all(16.0),
                         child: Row(
                           children: [
                             Container(
-                              padding: const EdgeInsets.all(12),
+                              padding: const EdgeInsets.all(10),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFFFECE5),
-                                borderRadius: BorderRadius.circular(12),
+                                color: const Color(0xFFF1F5F9),
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                  color: const Color(0xFFE2E8F0),
+                                  width: 1,
+                                ),
                               ),
                               child: const Icon(
                                 Icons.assignment_outlined,
-                                color: Color(0xFFEA580C),
-                                size: 24,
+                                color: Color(0xFF334155),
+                                size: 22,
                               ),
                             ),
                             const SizedBox(width: 16),
@@ -592,15 +619,17 @@ class _TugasPageState extends ConsumerState<TugasPage>
                                     style: const TextStyle(
                                       fontSize: 15,
                                       fontWeight: FontWeight.bold,
-                                      color: Color(0xFF111827),
+                                      color: Color(0xFF0F172A),
                                     ),
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
                                     'Pengajar: $guru',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
                                       fontSize: 12,
-                                      color: Color(0xFF6B7280),
+                                      color: Color(0xFF64748B),
                                     ),
                                   ),
                                 ],
@@ -608,7 +637,7 @@ class _TugasPageState extends ConsumerState<TugasPage>
                             ),
                             const Icon(
                               Icons.chevron_right_rounded,
-                              color: Color(0xFF9CA3AF),
+                              color: Color(0xFF94A3B8),
                             ),
                           ],
                         ),
@@ -626,7 +655,7 @@ class _TugasPageState extends ConsumerState<TugasPage>
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF111827),
+                      color: Color(0xFF0F172A),
                     ),
                   ),
                   if (listTugas.isNotEmpty)
@@ -636,15 +665,16 @@ class _TugasPageState extends ConsumerState<TugasPage>
                         vertical: 2,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFFFECE5),
-                        borderRadius: BorderRadius.circular(12),
+                        color: const Color(0xFFEFF6FF),
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(color: const Color(0xFFBFDBFE)),
                       ),
                       child: Text(
                         '${listTugas.length} Tugas',
                         style: const TextStyle(
-                          fontSize: 12,
+                          fontSize: 11,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFFEA580C),
+                          color: Color(0xFF1D4ED8),
                         ),
                       ),
                     ),
@@ -660,60 +690,48 @@ class _TugasPageState extends ConsumerState<TugasPage>
                   ),
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: const Color(0xFFF1F5F9)),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: const Color(0xFFE2E8F0)),
                   ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Container(
-                        width: 60,
-                        height: 60,
+                        width: 44,
+                        height: 44,
                         decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: [Color(0xFF00D29E), Color(0xFF05B684)],
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
+                          color: const Color(0xFFECFDF5),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: const Color(0xFFA7F3D0),
+                            width: 1,
                           ),
-                          borderRadius: BorderRadius.circular(20),
-                          boxShadow: [
-                            BoxShadow(
-                              color: const Color(0xFF00D29E).withValues(alpha: 0.38),
-                              blurRadius: 18,
-                              offset: const Offset(0, 8),
-                            ),
-                          ],
                         ),
-                        child: Center(
-                          child: Container(
-                            width: 28,
-                            height: 28,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: Colors.white,
-                                width: 2.2,
-                              ),
-                            ),
-                            child: const Center(
-                              child: Icon(
-                                Icons.check_rounded,
-                                color: Colors.white,
-                                size: 16,
-                              ),
-                            ),
+                        child: const Center(
+                          child: Icon(
+                            Icons.check_circle_rounded,
+                            color: Color(0xFF059669),
+                            size: 22,
                           ),
                         ),
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 12),
                       const Text(
-                        'Kerja Hebat! Semua Tugas Selesai',
+                        'Tidak Ada Tugas Harian Tertunda',
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w800,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
                           color: Color(0xFF0F172A),
-                          letterSpacing: -0.3,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      const Text(
+                        'Semua tugas dan setoran harian telah diselesaikan.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Color(0xFF64748B),
                         ),
                       ),
                     ],
