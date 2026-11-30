@@ -27,6 +27,7 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.41.6'
           channel: 'stable'
           cache: true
 
@@ -37,7 +38,19 @@ jobs:
         run: flutter test
 
       - name: Build Release APK
-        run: flutter build apk --release --no-tree-shake-icons --android-skip-build-dependency-validation
+        run: |
+          set -o pipefail
+          flutter build apk --release --no-tree-shake-icons --android-skip-build-dependency-validation 2>&1 | tee build.log
+
+      - name: Push Build Log on Failure
+        if: failure()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout -B ci-debug
+          git add -f build.log
+          git commit -m "ci: release build failure log" || true
+          git push origin ci-debug --force || true
 
       - name: Prepare Release APK Asset
         run: |
