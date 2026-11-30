@@ -296,7 +296,13 @@ class _DetailAbsensiPageState extends ConsumerState<DetailAbsensiPage> {
                           (itemMap['absensi_harians'] is List)
                           ? itemMap['absensi_harians']
                           : [];
-                      final isHadir = absenUser.isNotEmpty;
+                      final String? absenStatus = _extractAbsensiStatus(
+                        absenUser,
+                      );
+                      final _AbsensiStatusStyle? statusStyle =
+                          absenStatus != null
+                          ? _resolveStatusStyle(absenStatus)
+                          : null;
                       final isToday = tanggal == todayStr;
 
                       return Container(
@@ -320,14 +326,12 @@ class _DetailAbsensiPageState extends ConsumerState<DetailAbsensiPage> {
                             Row(
                               children: [
                                 Icon(
-                                  isHadir
-                                      ? Icons.check_circle_rounded
-                                      : (isToday
-                                            ? Icons.pending_rounded
-                                            : Icons.cancel_outlined),
-                                  color: isHadir
-                                      ? Colors.green
-                                      : (isToday ? Colors.blue : Colors.grey),
+                                  statusStyle?.icon ??
+                                      (isToday
+                                          ? Icons.pending_rounded
+                                          : Icons.cancel_outlined),
+                                  color: statusStyle?.color ??
+                                      (isToday ? Colors.blue : Colors.grey),
                                   size: 20,
                                 ),
                                 const SizedBox(width: 10),
@@ -384,22 +388,22 @@ class _DetailAbsensiPageState extends ConsumerState<DetailAbsensiPage> {
                                 ),
                               ],
                             ),
-                            if (isHadir)
+                            if (statusStyle != null)
                               Container(
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 8,
                                   vertical: 4,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: Colors.green.shade100,
+                                  color: statusStyle.badgeBgColor,
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: Text(
-                                  'HADIR',
+                                  statusStyle.label,
                                   style: TextStyle(
                                     fontSize: 10,
                                     fontWeight: FontWeight.bold,
-                                    color: Colors.green.shade800,
+                                    color: statusStyle.badgeTextColor,
                                   ),
                                 ),
                               )
@@ -510,7 +514,10 @@ class _DetailAbsensiPageState extends ConsumerState<DetailAbsensiPage> {
     final List absensiList = (todayJadwal['absensi_harians'] is List)
         ? todayJadwal['absensi_harians']
         : [];
-    final bool isAlreadyHadir = absensiList.isNotEmpty;
+    final String? todayStatus = _extractAbsensiStatus(absensiList);
+    final _AbsensiStatusStyle? statusStyle = todayStatus != null
+        ? _resolveStatusStyle(todayStatus)
+        : null;
 
     return Card(
       elevation: 4,
@@ -520,12 +527,10 @@ class _DetailAbsensiPageState extends ConsumerState<DetailAbsensiPage> {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: isAlreadyHadir
-                ? Colors.green.shade300
-                : Colors.blue.shade400,
+            color: statusStyle?.cardBorderColor ?? Colors.blue.shade400,
             width: 1.5,
           ),
-          color: isAlreadyHadir ? Colors.green.shade50 : Colors.white,
+          color: statusStyle?.cardBgColor ?? Colors.white,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -536,10 +541,8 @@ class _DetailAbsensiPageState extends ConsumerState<DetailAbsensiPage> {
                 Row(
                   children: [
                     Icon(
-                      isAlreadyHadir
-                          ? Icons.verified_rounded
-                          : Icons.pending_actions_rounded,
-                      color: isAlreadyHadir ? Colors.green : Colors.blue,
+                      statusStyle?.todayIcon ?? Icons.pending_actions_rounded,
+                      color: statusStyle?.color ?? Colors.blue,
                       size: 24,
                     ),
                     const SizedBox(width: 8),
@@ -558,41 +561,39 @@ class _DetailAbsensiPageState extends ConsumerState<DetailAbsensiPage> {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: isAlreadyHadir
-                        ? Colors.green.shade100
-                        : Colors.orange.shade100,
+                    color: statusStyle?.badgeBgColor ?? Colors.orange.shade100,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
-                    isAlreadyHadir ? 'SUDAH HADIR' : 'BELUM PRESENSI',
+                    statusStyle?.todayBadgeLabel ?? 'BELUM PRESENSI',
                     style: TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.bold,
-                      color: isAlreadyHadir
-                          ? Colors.green.shade800
-                          : Colors.orange.shade900,
+                      color:
+                          statusStyle?.badgeTextColor ??
+                          Colors.orange.shade900,
                     ),
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 12),
-            if (isAlreadyHadir)
+            if (statusStyle != null)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8.0),
                 child: Row(
                   children: [
-                    const Icon(
-                      Icons.check_circle,
-                      color: Colors.green,
+                    Icon(
+                      statusStyle.icon,
+                      color: statusStyle.color,
                       size: 18,
                     ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Kamu sudah mengisi presensi untuk sesi ini. Kehadiran tercatat Hadir.',
+                        statusStyle.todayMessage,
                         style: TextStyle(
-                          color: Colors.green.shade900,
+                          color: statusStyle.badgeTextColor,
                           fontSize: 13,
                         ),
                       ),
@@ -695,4 +696,108 @@ class _DetailAbsensiPageState extends ConsumerState<DetailAbsensiPage> {
       ),
     );
   }
+
+  /// Mengambil status presensi aktual dari record `absensi_harians` pertama.
+  String? _extractAbsensiStatus(List absensiList) {
+    if (absensiList.isEmpty) return null;
+    final first = absensiList.first;
+    if (first is Map && first['status'] != null) {
+      final raw = first['status'].toString().trim().toLowerCase();
+      if (raw.isNotEmpty) return raw;
+    }
+    return 'hadir';
+  }
+
+  _AbsensiStatusStyle _resolveStatusStyle(String status) {
+    return switch (status) {
+      'hadir' => _AbsensiStatusStyle(
+          label: 'HADIR',
+          todayBadgeLabel: 'SUDAH HADIR',
+          todayMessage:
+              'Kamu sudah mengisi presensi untuk sesi ini. Kehadiran tercatat Hadir.',
+          icon: Icons.check_circle_rounded,
+          todayIcon: Icons.verified_rounded,
+          color: Colors.green,
+          badgeBgColor: Colors.green.shade100,
+          badgeTextColor: Colors.green.shade800,
+          cardBgColor: Colors.green.shade50,
+          cardBorderColor: Colors.green.shade300,
+        ),
+      'alpha' || 'alfa' => _AbsensiStatusStyle(
+          label: 'ALPHA',
+          todayBadgeLabel: 'ALPHA',
+          todayMessage: 'Kehadiran sesi ini tercatat Alpha.',
+          icon: Icons.cancel_rounded,
+          todayIcon: Icons.cancel_rounded,
+          color: Colors.red,
+          badgeBgColor: Colors.red.shade100,
+          badgeTextColor: Colors.red.shade800,
+          cardBgColor: Colors.red.shade50,
+          cardBorderColor: Colors.red.shade300,
+        ),
+      'izin' => _AbsensiStatusStyle(
+          label: 'IZIN',
+          todayBadgeLabel: 'IZIN',
+          todayMessage: 'Kehadiran sesi ini tercatat Izin.',
+          icon: Icons.info_rounded,
+          todayIcon: Icons.info_rounded,
+          color: Colors.orange,
+          badgeBgColor: Colors.orange.shade100,
+          badgeTextColor: Colors.orange.shade900,
+          cardBgColor: Colors.orange.shade50,
+          cardBorderColor: Colors.orange.shade300,
+        ),
+      'sakit' => _AbsensiStatusStyle(
+          label: 'SAKIT',
+          todayBadgeLabel: 'SAKIT',
+          todayMessage: 'Kehadiran sesi ini tercatat Sakit.',
+          icon: Icons.medical_services_rounded,
+          todayIcon: Icons.medical_services_rounded,
+          color: Colors.amber.shade800,
+          badgeBgColor: Colors.amber.shade100,
+          badgeTextColor: Colors.amber.shade900,
+          cardBgColor: Colors.amber.shade50,
+          cardBorderColor: Colors.amber.shade300,
+        ),
+      _ => _AbsensiStatusStyle(
+          label: status.toUpperCase(),
+          todayBadgeLabel: status.toUpperCase(),
+          todayMessage:
+              'Kehadiran sesi ini tercatat ${status[0].toUpperCase()}${status.substring(1)}.',
+          icon: Icons.schedule_rounded,
+          todayIcon: Icons.schedule_rounded,
+          color: Colors.blueGrey,
+          badgeBgColor: Colors.grey.shade200,
+          badgeTextColor: Colors.grey.shade800,
+          cardBgColor: Colors.grey.shade50,
+          cardBorderColor: Colors.grey.shade300,
+        ),
+    };
+  }
+}
+
+class _AbsensiStatusStyle {
+  final String label;
+  final String todayBadgeLabel;
+  final String todayMessage;
+  final IconData icon;
+  final IconData todayIcon;
+  final Color color;
+  final Color badgeBgColor;
+  final Color badgeTextColor;
+  final Color cardBgColor;
+  final Color cardBorderColor;
+
+  const _AbsensiStatusStyle({
+    required this.label,
+    required this.todayBadgeLabel,
+    required this.todayMessage,
+    required this.icon,
+    required this.todayIcon,
+    required this.color,
+    required this.badgeBgColor,
+    required this.badgeTextColor,
+    required this.cardBgColor,
+    required this.cardBorderColor,
+  });
 }

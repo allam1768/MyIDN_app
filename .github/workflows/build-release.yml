@@ -76,11 +76,9 @@ jobs:
             Unduh berkas APK versi terbaru di bawah ini dan pasang langsung ke perangkat Android Anda.
             
             ### ✨ Apa yang Baru di Versi ${{ github.ref_name }}:
-            - 🎨 **Total Overhaul UI/UX (Google Stitch & Anti-AI-Slop Standard):** Antarmuka baru 100% solid-flat tanpa gradien, tipografi bersih Plus Jakarta Sans & DM Sans, palet Slate/Zinc netral, dan aksen Cobalt Blue #1D4ED8.
-            - 🧹 **Penghapusan Total Creator Studio (Private):** Seluruh modul Creator Studio, Keygen, dan hardcoded role dibersihkan 100%. Aplikasi kini murni universal untuk seluruh mahasiswa Politeknik IDN.
-            - ⚓ **Floating Capsule Nav Bar dengan Safe Clearance:** Navigasi melayang ergonomis dengan bottom scroll clearance 130dp memastikan seluruh kartu dan tombol aksi terbawah tidak tertutup.
-            - 📋 **Penyempurnaan Tab Tugas & Ekstraksi Dosen:** Pemisahan rapi antara Tugas Kuliah Dosen dan Tugas Harian dengan parsing nama pengajar yang bersih tanpa cetakan JSON mentah.
-            - ⚡ **Peningkatan Performa & Zero Regression:** Waktu respon cepat, seluruh integrasi LMS, mutaba'ah ibadah, generator surat izin PDF, dan auto-signout tetap berjalan 100% stabil.
+            - ✅ **Akurasi Status Presensi Harian (`Hadir` / `Alpha` / `Izin` / `Sakit`):** Membaca field `status` aktual dari API LMS pada riwayat & kartu presensi hari ini sehingga status `Alpha`, `Izin`, dan `Sakit` tampil akurat sesuai data web LMS.
+            - 🎨 **UI/UX Solid-Flat (Google Stitch & Anti-AI-Slop):** Antarmuka bersih tanpa gradien, palet Slate/Zinc netral, aksen Cobalt Blue `#1D4ED8`, dan Floating Capsule Nav Bar dengan safe clearance `130dp`.
+            - 📋 **Tab Tugas & Ekstraksi Dosen:** Pemisahan Tugas Kuliah Dosen dan Tugas Harian dengan parsing nama pengajar yang rapi.
             
             ### 📥 Download
             * **[MyIDN-${{ github.ref_name }}.apk](https://github.com/allam1768/MyIDN_app/releases/download/${{ github.ref_name }}/MyIDN-${{ github.ref_name }}.apk)**
