@@ -37,7 +37,7 @@ jobs:
         run: flutter test
 
       - name: Build Release APK
-        run: flutter build apk --release
+        run: flutter build apk --release --no-tree-shake-icons || (echo "=== GRADLE BUILD FAILURE DETAILS ===" && flutter build apk --release --no-tree-shake-icons -v)
 
       - name: Prepare Release APK Asset
         run: |
