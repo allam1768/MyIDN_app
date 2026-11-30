@@ -37,7 +37,23 @@ jobs:
         run: flutter test
 
       - name: Build Release APK
-        run: flutter build apk --release --no-tree-shake-icons || (echo "=== GRADLE BUILD FAILURE DETAILS ===" && flutter build apk --release --no-tree-shake-icons -v)
+        id: build_step
+        run: |
+          set -o pipefail
+          flutter build apk --release --no-tree-shake-icons 2>&1 | tee build.log
+        continue-on-error: true
+
+      - name: Report Build Output
+        if: always()
+        run: |
+          echo "## Build Log Summary" >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          tail -n 120 build.log >> $GITHUB_STEP_SUMMARY || true
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          if [ "${{ steps.build_step.outcome }}" != "success" ]; then
+            echo "Build failed!"
+            exit 1
+          fi
 
       - name: Prepare Release APK Asset
         run: |
