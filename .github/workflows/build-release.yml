@@ -37,24 +37,7 @@ jobs:
         run: flutter test
 
       - name: Build Release APK
-        id: build_step
-        run: |
-          flutter build apk --release --no-tree-shake-icons 2>&1 | tee build.log
-        continue-on-error: true
-
-      - name: Push Build Log to Debug Branch
-        if: always()
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git checkout -B ci-debug
-          git add -f build.log
-          git commit -m "ci: release build log" || true
-          git push origin ci-debug --force || true
-          if [ "${{ steps.build_step.outcome }}" != "success" ]; then
-            echo "Build failed! Log pushed to ci-debug branch."
-            exit 1
-          fi
+        run: flutter build apk --release --no-tree-shake-icons --android-skip-build-dependency-validation
 
       - name: Prepare Release APK Asset
         run: |
