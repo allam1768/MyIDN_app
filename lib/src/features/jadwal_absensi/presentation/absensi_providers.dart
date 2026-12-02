@@ -103,3 +103,10 @@ final presensiSubmitControllerProvider =
       final api = ref.watch(lmsApiServiceProvider);
       return PresensiSubmitController(api);
     });
+
+/// Provider detail daftar sesi presensi mata kuliah dosen per kode kelas
+final detailAbsensiMatkulProvider =
+    FutureProvider.autoDispose.family<dynamic, String>((ref, kodeKelas) {
+      final api = ref.watch(lmsApiServiceProvider);
+      return api.getDetailAbsensiMatkul(kodeKelas);
+    });

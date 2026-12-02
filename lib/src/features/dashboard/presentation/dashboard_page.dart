@@ -23,6 +23,7 @@ import 'widgets/class_schedule_card.dart';
 import 'widgets/dashboard_nav_button.dart';
 import 'widgets/floating_capsule_nav_bar.dart';
 import 'widgets/jadwal_kuliah_section.dart';
+import 'widgets/semua_matkul_section.dart';
 import 'widgets/task_item_card.dart';
 
 /// Dashboard Utama MyIDN Politeknik IDN
@@ -56,6 +57,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
     ref.invalidate(poinKebaikanStatusProvider);
     ref.invalidate(appUpdateInfoProvider);
     ref.invalidate(absensiHarianProvider);
+    ref.invalidate(kelasMatkulProvider);
     ref.invalidate(cachedScheduleProvider);
   }
 
@@ -485,6 +487,10 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                 listHariIni: matkulHariIni,
                 listMendatang: matkulMendatang,
               ),
+              SizedBox(height: 18.h),
+
+              // 2b. SEMUA MATKUL DOSEN (AKSES LANGSUNG PRESENSI, MATERI, TUGAS)
+              const SemuaMatkulSection(),
               SizedBox(height: 18.h),
 
               // 3. LAYANAN KAMPUS (UNIFORM NEUTRAL - STITCH STANDARD)

@@ -12,12 +12,14 @@ class DetailTugasPage extends ConsumerWidget {
   final String kodeKelasHarian;
   final String namaKelas;
   final bool isMatkulDosen;
+  final bool embedded;
 
   const DetailTugasPage({
     super.key,
     required this.kodeKelasHarian,
     required this.namaKelas,
     this.isMatkulDosen = false,
+    this.embedded = false,
   });
 
   Future<void> _openFileUrl(BuildContext context, String urlString) async {
@@ -156,14 +158,12 @@ class DetailTugasPage extends ConsumerWidget {
         ? ref.watch(detailTugasMatkulProvider(kodeKelasHarian))
         : ref.watch(detailTugasProvider(kodeKelasHarian));
 
-    return Scaffold(
-      appBar: AppBar(centerTitle: true, title: Text('Tugas - $namaKelas')),
-      body: AsyncValueWidget<dynamic>(
-        value: tugasAsync,
-        onRetry: () => isMatkulDosen
-            ? ref.invalidate(detailTugasMatkulProvider(kodeKelasHarian))
-            : ref.invalidate(detailTugasProvider(kodeKelasHarian)),
-        data: (detailData) {
+    final bodyContent = AsyncValueWidget<dynamic>(
+      value: tugasAsync,
+      onRetry: () => isMatkulDosen
+          ? ref.invalidate(detailTugasMatkulProvider(kodeKelasHarian))
+          : ref.invalidate(detailTugasProvider(kodeKelasHarian)),
+      data: (detailData) {
           List<dynamic> tugasList = [];
           String semester = '-';
           String tahun = '-';
@@ -212,14 +212,16 @@ class DetailTugasPage extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  KelasHeaderCard(
-                    namaKelas: namaKelas,
-                    kodeKelasHarian: kodeKelasHarian,
-                    subtitle: 'Tahun: $tahun | Sem: $semester',
-                    primaryColor: const Color(0xFF1F81FF),
-                    icon: Icons.assignment_rounded,
-                  ),
-                  const SizedBox(height: 20),
+                  if (!embedded) ...[
+                    KelasHeaderCard(
+                      namaKelas: namaKelas,
+                      kodeKelasHarian: kodeKelasHarian,
+                      subtitle: 'Tahun: $tahun | Sem: $semester',
+                      primaryColor: const Color(0xFF1F81FF),
+                      icon: Icons.assignment_rounded,
+                    ),
+                    const SizedBox(height: 20),
+                  ],
                   Text(
                     'Daftar Tugas (${tugasList.length})',
                     style: const TextStyle(
@@ -905,7 +907,12 @@ class DetailTugasPage extends ConsumerWidget {
             ),
           );
         },
-      ),
+      );
+
+    if (embedded) return bodyContent;
+    return Scaffold(
+      appBar: AppBar(centerTitle: true, title: Text('Tugas - $namaKelas')),
+      body: bodyContent,
     );
   }
 }

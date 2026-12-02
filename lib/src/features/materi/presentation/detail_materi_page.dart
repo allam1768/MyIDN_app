@@ -12,12 +12,14 @@ class DetailMateriPage extends ConsumerWidget {
   final String kodeKelasHarian;
   final String namaKelas;
   final bool isMatkulDosen;
+  final bool embedded;
 
   const DetailMateriPage({
     super.key,
     required this.kodeKelasHarian,
     required this.namaKelas,
     this.isMatkulDosen = false,
+    this.embedded = false,
   });
 
   Future<void> _openFileUrl(BuildContext context, String urlString) async {
@@ -276,14 +278,12 @@ class DetailMateriPage extends ConsumerWidget {
         ? ref.watch(detailMateriMatkulProvider(kodeKelasHarian))
         : ref.watch(detailMateriProvider(kodeKelasHarian));
 
-    return Scaffold(
-      appBar: AppBar(centerTitle: true, title: Text(namaKelas)),
-      body: AsyncValueWidget<dynamic>(
-        value: materiAsync,
-        onRetry: () => isMatkulDosen
-            ? ref.invalidate(detailMateriMatkulProvider(kodeKelasHarian))
-            : ref.invalidate(detailMateriProvider(kodeKelasHarian)),
-        data: (detailData) {
+    final bodyContent = AsyncValueWidget<dynamic>(
+      value: materiAsync,
+      onRetry: () => isMatkulDosen
+          ? ref.invalidate(detailMateriMatkulProvider(kodeKelasHarian))
+          : ref.invalidate(detailMateriProvider(kodeKelasHarian)),
+      data: (detailData) {
           List<dynamic> materiList = [];
           String semester = '-';
           String tahun = '-';
@@ -319,14 +319,16 @@ class DetailMateriPage extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  KelasHeaderCard(
-                    namaKelas: namaKelas,
-                    kodeKelasHarian: kodeKelasHarian,
-                    subtitle: 'Tahun: $tahun | Sem: $semester',
-                    primaryColor: Colors.teal,
-                    icon: Icons.class_rounded,
-                  ),
-                  const SizedBox(height: 20),
+                  if (!embedded) ...[
+                    KelasHeaderCard(
+                      namaKelas: namaKelas,
+                      kodeKelasHarian: kodeKelasHarian,
+                      subtitle: 'Tahun: $tahun | Sem: $semester',
+                      primaryColor: Colors.teal,
+                      icon: Icons.class_rounded,
+                    ),
+                    const SizedBox(height: 20),
+                  ],
                   Text(
                     'Daftar File Materi (${materiList.length})',
                     style: const TextStyle(
@@ -487,7 +489,12 @@ class DetailMateriPage extends ConsumerWidget {
             ),
           );
         },
-      ),
+      );
+
+    if (embedded) return bodyContent;
+    return Scaffold(
+      appBar: AppBar(centerTitle: true, title: Text(namaKelas)),
+      body: bodyContent,
     );
   }
 }

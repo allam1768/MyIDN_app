@@ -76,9 +76,9 @@ jobs:
             Unduh berkas APK versi terbaru di bawah ini dan pasang langsung ke perangkat Android Anda.
             
             ### ✨ Apa yang Baru di Versi ${{ github.ref_name }}:
-            - ✅ **Akurasi Status Presensi Harian (`Hadir` / `Alpha` / `Izin` / `Sakit`):** Membaca field `status` aktual dari API LMS pada riwayat & kartu presensi hari ini sehingga status `Alpha`, `Izin`, dan `Sakit` tampil akurat sesuai data web LMS.
+            - 📚 **Semua Matkul Dosen di Beranda:** Menampilkan seluruh mata kuliah dosen aktif langsung di halaman Home agar selalu sinkron, lengkap dengan akses cepat ke halaman detail 3 tab (**Presensi**, **Materi**, dan **Tugas**).
+            - ✅ **Akurasi Status Presensi (`Hadir` / `Alpha` / `Izin` / `Sakit`):** Menampilkan status presensi aktual sesuai data LMS pada riwayat kelas harian maupun pertemuan matkul dosen.
             - 🎨 **UI/UX Solid-Flat (Google Stitch & Anti-AI-Slop):** Antarmuka bersih tanpa gradien, palet Slate/Zinc netral, aksen Cobalt Blue `#1D4ED8`, dan Floating Capsule Nav Bar dengan safe clearance `130dp`.
-            - 📋 **Tab Tugas & Ekstraksi Dosen:** Pemisahan Tugas Kuliah Dosen dan Tugas Harian dengan parsing nama pengajar yang rapi.
             
             ### 📥 Download
             * **[MyIDN-${{ github.ref_name }}.apk](https://github.com/allam1768/MyIDN_app/releases/download/${{ github.ref_name }}/MyIDN-${{ github.ref_name }}.apk)**
